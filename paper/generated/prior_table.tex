@@ -1,0 +1,113 @@
+-- & \texttt{T0} & Baseline total testosterone (ngE) & $\mathcal{N}(200,\,15)$ & EEP\\
+1 & \texttt{w1} & Weight, cranial size & $\log\mathcal{N}(\ln 40,\,0.2)$ & EEP\\
+1 & \texttt{mu1} & Peak head circumference (cm) & $\mathcal{N}(58.5,\,0.4)$ & EEP\\
+1 & \texttt{sL1} & Left (small-head) width (cm) & $\log\mathcal{N}(\ln 1.5,\,0.2)$ & EEP\\
+1 & \texttt{sR1} & Right (large-head) width (cm) & $\log\mathcal{N}(\ln 3.5,\,0.2)$ & EEP\\
+2 & \texttt{w2} & Weight, penis size & $\log\mathcal{N}(\ln 60,\,0.2)$ & EEP\\
+2 & \texttt{x02} & Sigmoid midpoint (cm) & $\mathcal{N}(13,\,0.6)$ & EEP\\
+2 & \texttt{k2} & Sigmoid scale (cm) & $\log\mathcal{N}(\ln 1.4,\,0.2)$ & EEP\\
+3 & \texttt{w3} & Slope, body hair & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+4 & \texttt{w4} & Slope, shaving (direct) & $\log\mathcal{N}(\ln 5,\,0.3)$ & EEP\\
+5 & \texttt{w5} & Weight, skincare & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+5 & \texttt{mu5} & Peak skincare steps & $\mathcal{N}(2,\,0.3)$ & EEP\\
+5 & \texttt{sL5} & Left width (steps) & $\log\mathcal{N}(\ln 1.2,\,0.2)$ & EEP\\
+5 & \texttt{sR5} & Right width (steps) & $\log\mathcal{N}(\ln 4.5,\,0.2)$ & EEP\\
+6 & \texttt{w6} & Weight, nonchalance & $\log\mathcal{N}(\ln 35,\,0.2)$ & EEP\\
+6 & \texttt{mu6} & Peak nonchalance & $\mathcal{N}(80,\,4)$ & EEP\\
+6 & \texttt{sL6} & Left width & $\log\mathcal{N}(\ln 30,\,0.2)$ & EEP\\
+6 & \texttt{sR6} & Right width & $\log\mathcal{N}(\ln 40,\,0.2)$ & EEP\\
+7 & \texttt{w7} & Slope, Chad & $\log\mathcal{N}(\ln 50,\,0.2)$ & EEP\\
+8 & \texttt{w8} & Weight, soldier & $\log\mathcal{N}(\ln 25,\,0.2)$ & EEP\\
+8 & \texttt{mu8} & Peak jester-soldier & $\mathcal{N}(70,\,4)$ & EEP\\
+8 & \texttt{s8} & Width & $\log\mathcal{N}(\ln 18,\,0.2)$ & EEP\\
+9 & \texttt{w9} & Weight, chiller & $\log\mathcal{N}(\ln 30,\,0.2)$ & EEP\\
+9 & \texttt{xc9} & Tweaker cliff location & $\mathcal{N}(8,\,1.5)$ & EEP\\
+9 & \texttt{k9} & Tweaker cliff sharpness & $\log\mathcal{N}(\ln 1.5,\,0.2)$ & EEP\\
+9 & \texttt{c9} & Tweaker cliff depth & $\log\mathcal{N}(\ln 1.2,\,0.2)$ & EEP\\
+10 & \texttt{w10} & Weight, low inhibition & $\log\mathcal{N}(\ln 25,\,0.2)$ & EEP\\
+10 & \texttt{mu10} & Peak low inhibition & $\mathcal{N}(65,\,4)$ & EEP\\
+10 & \texttt{s10} & Width & $\log\mathcal{N}(\ln 20,\,0.2)$ & EEP\\
+10 & \texttt{p10} & Full-disinhibition liability & $\mathrm{Beta}(10,\,10)$ & EEP\\
+11 & \texttt{w11} & Slope, loudness & $\log\mathcal{N}(\ln 8,\,0.3)$ & EEP\\
+11 & \texttt{wp11} & Weight, low voice pitch & $\log\mathcal{N}(\ln 30,\,0.2)$ & \cite{Dabbs1999,Puts2006,Puts2012}\\
+12 & \texttt{w12} & Weight, talkativeness & $\log\mathcal{N}(\ln 20,\,0.2)$ & EEP\\
+12 & \texttt{mu12} & Peak words/day & $\log\mathcal{N}(\ln 7000,\,0.15)$ & EEP\\
+12 & \texttt{sL12} & Left width (log10 words) & $\log\mathcal{N}(\ln 0.25,\,0.2)$ & EEP\\
+12 & \texttt{sR12} & Right width (log10 words) & $\log\mathcal{N}(\ln 0.3,\,0.2)$ & EEP\\
+13 & \texttt{w13} & Weight, vulnerability & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+13 & \texttt{mu13} & Peak disclosures/month & $\log\mathcal{N}(\ln 1,\,0.3)$ & EEP\\
+13 & \texttt{sL13} & Left width & $\log\mathcal{N}(\ln 0.8,\,0.2)$ & EEP\\
+13 & \texttt{sR13} & Right width & $\log\mathcal{N}(\ln 4,\,0.2)$ & EEP\\
+14 & \texttt{w14} & Step height, rides horses & $\log\mathcal{N}(\ln 45,\,0.2)$ & EEP\\
+15 & \texttt{w15} & Slope, grilling & $\log\mathcal{N}(\ln 40,\,0.2)$ & EEP\\
+16 & \texttt{w16} & Slope, cooking & $\log\mathcal{N}(\ln 8,\,0.3)$ & EEP\\
+17 & \texttt{w17} & Weight, driving speed & $\log\mathcal{N}(\ln 20,\,0.2)$ & \cite{Ellingrod1997}\\
+17 & \texttt{mu17} & Peak mph over limit & $\mathcal{N}(9,\,1.5)$ & EEP\\
+17 & \texttt{s17} & Width (mph) & $\log\mathcal{N}(\ln 8,\,0.2)$ & EEP\\
+18 & \texttt{w18} & Weight, frugality & $\log\mathcal{N}(\ln 20,\,0.2)$ & EEP\\
+18 & \texttt{m18} & Frugality trough (fraction of range) & $\mathrm{Beta}(19,\,21)$ & EEP\\
+19 & \texttt{w19} & Weight, chain size & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+19 & \texttt{mu19} & Peak chain size (mm) & $\mathcal{N}(5,\,0.7)$ & EEP\\
+19 & \texttt{s19} & Width (mm) & $\log\mathcal{N}(\ln 3,\,0.2)$ & EEP\\
+20 & \texttt{w20} & Weight, jewellery & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+20 & \texttt{l20} & Jewellery decay length (pieces) & $\log\mathcal{N}(\ln 1.5,\,0.2)$ & EEP\\
+21 & \texttt{w21} & Weight, toilet chess & $\log\mathcal{N}(\ln 20,\,0.2)$ & \cite{Mazur1992}\\
+21 & \texttt{wr21} & Win-rate slope inversion point (\%) & $\mathcal{N}(50,\,3)$ & \cite{Mazur1992}\\
+22 & \texttt{w22} & Slope, reading papers & $\log\mathcal{N}(\ln 6,\,0.3)$ & EEP\\
+23 & \texttt{w23} & Weight, fiction genre & $\log\mathcal{N}(\ln 10,\,0.2)$ & EEP\\
+23 & \texttt{gen1} & Genre modifier: war/history & $\mathcal{N}(1,\,0.15)$ & EEP\\
+23 & \texttt{gen2} & Genre modifier: literary & $\mathcal{N}(0.2,\,0.15)$ & EEP\\
+23 & \texttt{gen3} & Genre modifier: science fiction & $\mathcal{N}(0.3,\,0.15)$ & EEP\\
+23 & \texttt{gen4} & Genre modifier: fantasy & $\mathcal{N}(0,\,0.15)$ & EEP\\
+23 & \texttt{gen5} & Genre modifier: self-help & $\mathcal{N}(-0.2,\,0.15)$ & EEP\\
+23 & \texttt{gen6} & Genre modifier: romantasy & $\mathcal{N}(-1,\,0.15)$ & EEP\\
+24 & \texttt{w24} & Weight, podcasts & $\log\mathcal{N}(\ln 12,\,0.2)$ & EEP\\
+24 & \texttt{mu24} & Peak podcast h/day & $\mathcal{N}(1,\,0.2)$ & EEP\\
+24 & \texttt{s24} & Width (h) & $\log\mathcal{N}(\ln 0.9,\,0.2)$ & EEP\\
+24 & \texttt{q24} & Penalty slope past 3 h/day & $\log\mathcal{N}(\ln 0.15,\,0.2)$ & EEP\\
+25 & \texttt{w25} & Slope, general knowledge & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+26 & \texttt{w26} & Weight, GPA & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+26 & \texttt{mu26} & Peak GPA & $\mathcal{N}(3.6,\,0.08)$ & EEP\\
+26 & \texttt{sL26} & Left width (GPA) & $\log\mathcal{N}(\ln 0.7,\,0.2)$ & EEP\\
+26 & \texttt{sR26} & Right width (GPA) & $\log\mathcal{N}(\ln 1,\,0.2)$ & EEP\\
+26 & \texttt{f26} & Sub-2.5 falloff depth & $\mathrm{Beta}(10,\,10)$ & EEP\\
+27 & \texttt{w27} & Weight, vernacular usage & $\log\mathcal{N}(\ln 12,\,0.2)$ & EEP\\
+27 & \texttt{mu27} & Peak slang terms/100 words & $\log\mathcal{N}(\ln 1,\,0.3)$ & EEP\\
+27 & \texttt{sL27} & Left width & $\log\mathcal{N}(\ln 0.8,\,0.2)$ & EEP\\
+27 & \texttt{sR27} & Right width & $\log\mathcal{N}(\ln 3,\,0.2)$ & EEP\\
+28 & \texttt{w28} & Weight, vernacular knowledge & $\log\mathcal{N}(\ln 10,\,0.2)$ & EEP\\
+28 & \texttt{l28} & Saturation scale & $\log\mathcal{N}(\ln 25,\,0.2)$ & EEP\\
+29 & \texttt{w29} & Weight, being online & $\log\mathcal{N}(\ln 25,\,0.2)$ & EEP\\
+29 & \texttt{xc29} & Terminally-online cliff (h/day) & $\mathcal{N}(12,\,0.5)$ & EEP\\
+29 & \texttt{k29} & Cliff sharpness (h) & $\log\mathcal{N}(\ln 0.4,\,0.2)$ & EEP\\
+30 & \texttt{w30} & Weight, friends who are girls & $\log\mathcal{N}(\ln 12,\,0.2)$ & EEP\\
+30 & \texttt{mu30} & Peak count & $\mathcal{N}(4,\,0.7)$ & EEP\\
+30 & \texttt{sL30} & Left width & $\log\mathcal{N}(\ln 2.5,\,0.2)$ & EEP\\
+30 & \texttt{sR30} & Right width & $\log\mathcal{N}(\ln 7,\,0.2)$ & EEP\\
+31 & \texttt{w31} & Partnership testosterone cost & $\log\mathcal{N}(\ln 6,\,0.3)$ & \cite{Gray2002,Gettler2011}\\
+32 & \texttt{w32} & Weight, politics & $\log\mathcal{N}(\ln 15,\,0.2)$ & \cite{Stanton2009}\\
+32 & \texttt{pos32} & Relative gain if side won & $\log\mathcal{N}(\ln 0.3,\,0.3)$ & \cite{Stanton2009}\\
+32 & \texttt{neg32} & Relative loss if side lost & $\log\mathcal{N}(\ln 1,\,0.2)$ & \cite{Stanton2009}\\
+32 & \texttt{pwin} & Prior probability own side wins & $\mathrm{Beta}(50,\,50)$ & EEP\\
+33 & \texttt{w33} & Weight, axis 33 (unresolved) & $\mathcal{N}(0,\,40)$ & EEP\\
+34 & \texttt{w34} & Weight, incel-volcel & $\log\mathcal{N}(\ln 35,\,0.2)$ & EEP\\
+34 & \texttt{l34} & Concavity scale & $\log\mathcal{N}(\ln 30,\,0.2)$ & EEP\\
+35 & \texttt{w35} & Weight, gooner-retention & $\log\mathcal{N}(\ln 80,\,0.15)$ & EEP\\
+35 & \texttt{l35} & Retention saturation scale & $\log\mathcal{N}(\ln 30,\,0.2)$ & EEP\\
+35 & \texttt{a35} & Day-7 spike amplitude & $\mathrm{Beta}(8,\,12)$ & \cite{Jiang2003}\\
+35 & \texttt{mu35} & Day-7 spike location & $\mathcal{N}(70,\,1.5)$ & \cite{Jiang2003}\\
+35 & \texttt{s35} & Day-7 spike width & $\log\mathcal{N}(\ln 2.5,\,0.2)$ & \cite{Jiang2003}\\
+I1 & \texttt{g1} & Body hair x shaving (wipe-out) & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+I1 & \texttt{xs1} & Shave level at half wipe-out & $\mathcal{N}(75,\,3)$ & EEP\\
+I1 & \texttt{ks1} & Wipe-out sharpness & $\log\mathcal{N}(\ln 6,\,0.2)$ & EEP\\
+I2 & \texttt{g2} & Chain x nonchalance & $\log\mathcal{N}(\ln 25,\,0.2)$ & EEP\\
+I3 & \texttt{g3} & Being online x vernacular usage & $\log\mathcal{N}(\ln 40,\,0.2)$ & EEP\\
+I4 & \texttt{g4} & Quiet x deep voice & $\log\mathcal{N}(\ln 12,\,0.2)$ & \cite{Puts2006}\\
+I5 & \texttt{g5} & Grilling x cooking & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+I6 & \texttt{g6} & Chain x jewellery (drip budget) & $\log\mathcal{N}(\ln 10,\,0.2)$ & EEP\\
+I6 & \texttt{b6} & Drip budget (chain-equivalents) & $\mathcal{N}(1.3,\,0.1)$ & EEP\\
+I7 & \texttt{g7} & Skincare x Chad & $\log\mathcal{N}(\ln 6,\,0.2)$ & EEP\\
+I8 & \texttt{g8} & Talkativeness x vulnerability & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+I9 & \texttt{g9} & Driving speed x tweaker & $\log\mathcal{N}(\ln 15,\,0.2)$ & EEP\\
+I10 & \texttt{g10} & Podcasts x being online & $\log\mathcal{N}(\ln 10,\,0.2)$ & EEP\\
+I11 & \texttt{g11} & Horses x grilling (ranch synergy) & $\log\mathcal{N}(\ln 10,\,0.2)$ & EEP\\

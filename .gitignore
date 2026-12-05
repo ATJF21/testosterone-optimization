@@ -1,0 +1,10 @@
+data/results.mat
+run_all.log
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+.DS_Store
+.claude/
