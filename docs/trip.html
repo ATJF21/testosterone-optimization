@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,600&family=Permanent+Marker&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612061102">
-<link rel="stylesheet" href="css/trip.css?v=202612061102">
+<link rel="stylesheet" href="css/style.css?v=202612061108">
+<link rel="stylesheet" href="css/trip.css?v=202612061108">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c2410c'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' font-weight='700' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
 </head>
 <body class="trip">
@@ -42,6 +42,20 @@
       <p class="pitch">Each of you fills in the half of your profile that only you know. A randomly assigned friend fills in the vibes. When both halves are in, the model scores you.</p>
       <div class="tp-me" id="meBar"></div>
     </div>
+
+    <section class="tp-avg" id="avg" hidden>
+      <h2 class="tp-h">The group average</h2>
+      <div class="tp-avghead">
+        <div><div class="kicker">Mean score</div><div class="tp-score"><b id="avgT"></b> <span>ngE</span></div><div class="tp-pct" id="avgTsub"></div></div>
+        <div><div class="kicker">The average man</div><div class="tp-score"><b id="avgXT"></b> <span>ngE</span></div><div class="tp-pct" id="avgXsub"></div></div>
+      </div>
+      <div id="avgBody">
+        <p class="qhint"><span class="tp-sw sw-you"></span>The average man · <span class="tp-sw sw-opt"></span><i>Homo testosteronicus optimus</i> · <span class="tp-sw sw-med"></span>Population median. Each spoke is one axis, as a fraction of its range.</p>
+        <div class="tp-radar" id="avgRadar"></div>
+        <ul class="tp-inputs" id="avgInputs"></ul>
+      </div>
+      <p class="fine" id="avgNote"></p>
+    </section>
 
     <h2 class="tp-h">Leaderboard</h2>
     <ol class="tp-lb" id="leaderboard"></ol>
@@ -170,9 +184,9 @@
 
 <footer class="foot"><div class="wrap narrow fine">Break Trip Profiles runs on the same <code>model.json</code> as the paper. Responses are stored in a shared store; answers and peer ratings are encrypted on the device and readable only by the person they describe, unless he chooses to make his profile public. Otherwise the board shows only his score, percentile and archetype. <a href="https://github.com/ATJF21/testosterone-optimization">Code</a>.</div></footer>
 
-<script src="js/model.js?v=202612061102"></script>
-<script src="js/vocab.js?v=202612061102"></script>
-<script src="js/trip-core.js?v=202612061102"></script>
-<script src="js/trip.js?v=202612061102"></script>
+<script src="js/model.js?v=202612061108"></script>
+<script src="js/vocab.js?v=202612061108"></script>
+<script src="js/trip-core.js?v=202612061108"></script>
+<script src="js/trip.js?v=202612061108"></script>
 </body>
 </html>

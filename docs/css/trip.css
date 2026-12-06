@@ -154,3 +154,6 @@
 .tp-share p { margin: 0 0 8px; }
 .tp-share .row2 { margin-top: 8px; }
 .tp-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.tp-avghead { display: flex; gap: 40px; flex-wrap: wrap; margin: 8px 0 14px; }
+.tp-avg .tp-radar { margin: 6px auto 14px; }
+.tp-avg .tp-score { font-size: 38px; }

@@ -148,6 +148,7 @@
         '<span class="tp-lbT"><b>' + r.T.toFixed(1) + '</b><small>ngE · ' + ord(Math.floor(r.pct)) + ' pct</small></span></button></li>';
     }).join('');
     $('lbEmpty').hidden = done.length > 0;
+    renderAverage(done);
 
     var waiting = PLAYERS.map(function (n) {
       var s = slug(n), st = TTTrip.status(recs.self[s], recs.peer[s]);
@@ -165,6 +166,53 @@
         '<div class="pcap">' + esc(first(r.name)) + ' · ' + r.T.toFixed(0) + '</div><div class="psub">' + esc(r.arch) + '</div></button>';
     }).join('') || '<p class="fine">Completed profiles appear here.</p>';
     Array.prototype.forEach.call(document.querySelectorAll('[data-p]'), function (b) { b.onclick = function () { showProfile(+b.dataset.p); }; });
+  }
+
+  // Group average. Two different things, both shown:
+  //   mean score   - the average of every complete profile's published T;
+  //   average man  - one profile built from the averaged inputs of the public
+  //                  profiles (the only inputs anyone can read), then scored.
+  // They differ because the landscape is nonlinear. Binary and categorical
+  // inputs take the majority; withheld inputs are averaged over those given.
+  function renderAverage(done) {
+    if (!done.length) { $('avg').hidden = true; return; }
+    $('avg').hidden = false;
+    var mT = done.reduce(function (a, r) { return a + r.T; }, 0) / done.length;
+    $('avgT').textContent = mT.toFixed(1);
+    $('avgTsub').textContent = 'Mean of ' + done.length + ' complete profile' + (done.length > 1 ? 's' : '') + ' · ' + ord(Math.floor(TTModel.percentile(mT, M.population.sortedT))) + ' percentile';
+    var pubs = [];
+    PLAYERS.forEach(function (n, i) { var s = sharedOf(i); if (s) pubs.push(s); });
+    if (!pubs.length) {
+      $('avgXT').textContent = '—'; $('avgXsub').textContent = 'Appears once someone makes his profile public';
+      $('avgBody').hidden = true; $('avgNote').textContent = ''; return;
+    }
+    var x = XDEF.slice();
+    for (var c = 1; c <= 39; c++) {
+      var a = AX[c - 1], vals = [];
+      pubs.forEach(function (s) { if ((s.withheld || []).indexOf(c) < 0) vals.push(s.x[c - 1]); });
+      if (!vals.length) continue;
+      if (a.type === 'binary' || a.type === 'exogenous' || a.type === 'categorical') {
+        var cnt = {}; vals.forEach(function (v) { cnt[v] = (cnt[v] || 0) + 1; });
+        x[c - 1] = +Object.keys(cnt).sort(function (p, q) { return cnt[q] - cnt[p]; })[0];
+      } else if (c === 12) {
+        x[c - 1] = Math.pow(10, vals.reduce(function (s, v) { return s + Math.log10(v); }, 0) / vals.length);   // talkativeness: geometric mean
+      } else {
+        x[c - 1] = vals.reduce(function (s, v) { return s + v; }, 0) / vals.length;
+      }
+    }
+    x[30] = Math.max(x[30], 90);
+    var e = TTModel.evaluate(x, P), m = TTModel.match(x, M.archetypes, AX, M.archetypeMatch);
+    $('avgXT').textContent = e.T.toFixed(1);
+    $('avgXsub').innerHTML = esc(ord(Math.floor(TTModel.percentile(e.T, M.population.sortedT))) + ' percentile · ') + 'nearest archetype <b>' + esc(M.archetypes[m.index].name) + '</b>';
+    $('avgBody').hidden = false;
+    $('avgRadar').innerHTML = radar(x);
+    $('avgInputs').innerHTML = ITEMS.slice().sort(function (p, q) { return p.col - q.col; }).map(function (t) {
+      var v = x[t.col - 1], a = AX[t.col - 1], d = TTTrip.decimals(a.step);
+      if (a.type === 'continuous' && t.col !== 12) v = Number(v.toFixed(Math.max(1, d)));
+      return '<li>' + chip(t.col) + '<span>' + esc(t.label) + '</span><b>' + esc(fmt(t.col, v)) + '</b></li>';
+    }).join('');
+    $('avgNote').textContent = 'The average man is built from the ' + pubs.length + ' public profile' + (pubs.length > 1 ? 's' : '') +
+      '; private answers are never read. Yes/no and genre take the majority. He scores differently from the mean score because the landscape is not linear.';
   }
 
   // ------------------------------------------------------------ sign-in
