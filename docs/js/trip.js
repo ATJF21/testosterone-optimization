@@ -565,7 +565,7 @@
       s += '<text class="lab" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + (flip ? 'end' : 'start') + '" dominant-baseline="middle" transform="rotate(' +
         (flip ? deg + 180 : deg).toFixed(1) + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')">' + esc((k + 1) + '. ' + AX[k].label) + '</text>';
     }
-    s += poly(XDEF, 'med') + poly(XSTAR, 'opt') + poly(x, 'you');
+    s += poly(XDEF, 'r-med') + poly(XSTAR, 'r-opt') + poly(x, 'r-you');
     return s + '</svg>';
   }
 
