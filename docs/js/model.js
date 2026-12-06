@@ -1,6 +1,7 @@
-// Line-for-line mirror of matlab/tt_model.m. Parameters are read from
-// model.json (exported by MATLAB), so the website and the paper use
-// identical numbers. x is a 39-element array, 0-indexed (x[0] = column 1).
+// Line-for-line mirror of matlab/tt_model.m, tt_gaps.m, tt_unit.m and
+// tt_nearest_archetype.m. Parameters are read from model.json (exported by
+// MATLAB), so the website and the paper use identical numbers.
+// x is a 39-element array, 0-indexed (x[0] = column 1).
 (function (global) {
   'use strict';
 
@@ -77,7 +78,7 @@
     return { T: T, C: C, G: G };
   }
 
-  // Percentile: share of the synthetic population strictly below T (as in MATLAB: mean(Tpop < T)).
+  // Percentile: share of the synthetic population strictly below T (MATLAB: mean(Tpop < T)).
   function percentile(T, sorted) {
     var lo = 0, hi = sorted.length;
     while (lo < hi) { var mid = (lo + hi) >> 1; if (sorted[mid] < T) lo = mid + 1; else hi = mid; }
@@ -98,22 +99,32 @@
     return out;
   }
 
-  // Nearest archetype, mirroring matlab/tt_nearest_archetype.m.
-  function nearest(x, archetypes, axes) {
-    var best = -1, bd = Infinity;
-    archetypes.forEach(function (h, i) {
-      var d = 0;
-      for (var c = 1; c <= 37; c++) {
-        if (c === 33) continue;
-        var a = axes[c - 1];
-        var r = (x[c - 1] - h.x[c - 1]) / (a.hi - a.lo);
-        d += r * r;
-      }
-      d = Math.sqrt(d);
-      if (d < bd) { bd = d; best = i; }
-    });
-    return best;
+  // Map a value at column col (1-based) to [0,1]; talkativeness on log10. Mirrors tt_unit.m.
+  function unit(col, v, axes) {
+    var a = axes[col - 1];
+    if (col === 12) return (Math.log10(v) - 3) / Math.log10(30);
+    return (v - a.lo) / (a.hi - a.lo);
   }
 
-  global.TTModel = { evaluate: evaluate, percentile: percentile, gaps: gaps, nearest: nearest };
+  // Archetype matching, mirroring matlab/tt_nearest_archetype.m.
+  function match(x, archetypes, axes, cfg) {
+    var tau = cfg.tau, theta = cfg.theta;
+    var d = archetypes.map(function (h) {
+      if (!h.def || h.def.length === 0) return theta;
+      var s = 0;
+      h.def.forEach(function (r) {
+        var c = r[0], u = unit(c, x[c - 1], axes) - unit(c, r[1], axes);
+        s += u * u;
+      });
+      return Math.sqrt(s / h.def.length);
+    });
+    var sc = d.map(function (v) { return Math.exp(-v * v / (2 * tau * tau)); });
+    var tot = sc.reduce(function (a, b) { return a + b; }, 0);
+    var w = sc.map(function (v) { return v / tot; });
+    var k = 0;
+    for (var j = 1; j < d.length; j++) if (d[j] < d[k]) k = j;
+    return { index: k, d: d, w: w };
+  }
+
+  global.TTModel = { evaluate: evaluate, percentile: percentile, gaps: gaps, unit: unit, match: match };
 })(typeof window !== 'undefined' ? window : globalThis);

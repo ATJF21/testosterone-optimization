@@ -3,7 +3,7 @@
     "title": "Global optimization of the male testosterone landscape",
     "units": "ngE (nanogram-per-decilitre equivalents)",
     "seed": 2.0260521E+7,
-    "generated": "2026-12-06T04:18:12Z",
+    "generated": "2026-12-06T04:33:59Z",
     "matlab": "24.2.0.2923080 (R2024b) Update 6",
     "paramHash": "907308681087",
     "cornerAxes": [
@@ -13111,6 +13111,21 @@
       "hi": 70.7
     }
   ],
+  "summary": {
+    "Tstar": 989.27548494830558,
+    "Tmedian": 545.7907887843603,
+    "ratio": 1.8125543803179944,
+    "medianManT": 584.7810394298009,
+    "medianManPct": 77.990000000000009,
+    "wifeCost10": 0.600000021032065,
+    "surrogateT": 903.44823560788382,
+    "surrogateGap": 85.827249340421758,
+    "mcLo": 967.37045368195072,
+    "mcHi": 1120.5124318142141,
+    "nCorner": 18,
+    "nParams": 113,
+    "nInteractions": 11
+  },
   "tests": [
     {
       "name": "Population median (axis 31 at 90)",

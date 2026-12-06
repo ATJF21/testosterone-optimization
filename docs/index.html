@@ -3,103 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Testosterone Landscape Optimization</title>
-<meta name="description" content="Global optimization of the male testosterone landscape reveals a nonconvex frontier of masculinity. Interactive model, data, and paper.">
+<title>Testosterone Landscape Assessment</title>
+<meta name="description" content="Global optimization of the male testosterone landscape reveals a nonconvex frontier of masculinity. Take the assessment, read the paper.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Global optimization of the male testosterone landscape">
+<meta property="og:description" content="Twenty-seven questions place you on a 35-axis testosterone landscape and report your distance from Homo testosteronicus optimus.">
+<meta property="og:image" content="https://atjf21.github.io/testosterone-optimization/og.png">
+<meta property="og:url" content="https://atjf21.github.io/testosterone-optimization/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Global optimization of the male testosterone landscape">
+<meta name="twitter:description" content="Take the assessment. Find your distance from the global optimum.">
+<meta name="twitter:image" content="https://atjf21.github.io/testosterone-optimization/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a2330'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' font-weight='700' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="masthead">
   <div class="wrap">
-    <span class="brand">Testosterone Landscape</span>
-    <nav class="nav">
-      <a href="#model">Model</a>
+    <a class="brand" href="./">Testosterone Landscape</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#paper">Paper</a>
       <a href="#figures">Figures</a>
-      <a href="paper.pdf">Paper (PDF)</a>
+      <a href="paper.pdf">PDF</a>
       <a href="https://github.com/ATJF21/testosterone-optimization">Code</a>
     </nav>
   </div>
 </header>
 
-<main>
-<section class="article-head">
+<main id="main">
+<!-- Landing -->
+<section class="hero" id="landing">
+  <div class="wrap narrow">
+    <div class="kicker">Interactive assessment</div>
+    <h1>Where do you sit on the testosterone landscape?</h1>
+    <p class="pitch">Twenty-seven questions. About three minutes. The answers place you on a 35-axis model and report your distance from <i>Homo testosteronicus optimus</i>, the global optimum.</p>
+    <button class="btn big primary" id="start" type="button">Take the assessment</button>
+    <div class="herolinks">
+      <a href="#paper">Read the paper</a><span aria-hidden="true">·</span>
+      <a href="#figures">Figures</a><span aria-hidden="true">·</span>
+      <a href="#cite">Cite</a><span aria-hidden="true">·</span>
+      <a href="#" id="openadvanced">Real units, for reviewers</a>
+    </div>
+    <p class="fine">Answers stay in your browser. Nothing is uploaded.</p>
+  </div>
+</section>
+
+<!-- Quiz -->
+<section class="quiz" id="quiz" hidden>
+  <div class="wrap narrow">
+    <div class="qbar">
+      <button class="linkbtn" id="qback" type="button">← Back</button>
+      <span class="qcount" id="qcount">1 / 27</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><span id="qprog"></span></div>
+    <div id="card" class="card" aria-live="polite"></div>
+    <p class="keys">Keys: <kbd>1</kbd>–<kbd>6</kbd> choose · <kbd>Enter</kbd> continue · <kbd>Backspace</kbd> back</p>
+  </div>
+</section>
+
+<!-- Results -->
+<section class="results" id="results" hidden>
   <div class="wrap">
+    <div class="kicker">Assessment result</div>
+    <div class="rgrid">
+      <div class="rmain">
+        <div class="scorebox">
+          <div class="slabel">Total testosterone</div>
+          <div class="score"><span class="big" id="rT">—</span><span class="u">ngE</span></div>
+          <div class="pctline"><span id="rPct">—</span></div>
+          <div class="bar" aria-hidden="true"><span id="rBar"></span></div>
+          <div class="pctline sub" id="rOpt">—</div>
+        </div>
+        <div class="archbox">
+          <div class="slabel">Archetype</div>
+          <div class="arch" id="rArch">—</div>
+          <div class="archdesc" id="rArchDesc"></div>
+          <div class="arch2" id="rArch2"></div>
+        </div>
+        <div class="note33" id="rNote33"><span class="lock" aria-hidden="true">◇</span> <b>Axis 33:</b> Result withheld pending convergence. Reviewer 2 has been notified.</div>
+        <div class="sharebox">
+          <div class="slabel">Share</div>
+          <div class="sharebtns">
+            <button class="btn" id="shareCard" type="button">Download share card</button>
+            <button class="btn" id="shareNative" type="button" hidden>Share…</button>
+            <button class="btn" id="copyLink" type="button">Copy link</button>
+          </div>
+          <canvas id="cardCanvas" width="1080" height="1080" hidden></canvas>
+        </div>
+        <div class="comparebox">
+          <div class="slabel">Compare with a friend</div>
+          <form id="compareForm" class="compareform">
+            <label for="friendLink" class="sr">Friend's result link</label>
+            <input id="friendLink" type="text" placeholder="Paste a friend's result link" autocomplete="off">
+            <button class="btn" type="submit">Compare</button>
+          </form>
+          <div id="compareOut" hidden></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="retake" type="button">Retake</button>
+          <button class="btn" id="toAdvanced" type="button">Adjust in real units</button>
+        </div>
+      </div>
+      <div class="rside">
+        <div class="slabel">Your profile against the optimum</div>
+        <div class="legend" id="dotLegend">
+          <span><i class="mk mk-user"></i>You</span>
+          <span><i class="mk mk-opt"></i><em>H. t. optimus</em></span>
+          <span id="legFriend" hidden><i class="mk mk-friend"></i>Friend</span>
+        </div>
+        <svg id="dotplot" role="img" aria-label="Dot plot of your position on each axis compared with the optimum"></svg>
+        <div class="slabel">Largest testosterone gaps</div>
+        <ol class="gaps" id="rGaps"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Advanced -->
+<section class="advanced" id="advanced" hidden>
+  <div class="wrap">
+    <div class="kicker">Real units, for reviewers</div>
+    <h2>Every input, in the model's units</h2>
+    <p class="lede">The same model as the assessment, with all 39 inputs exposed. Axis 31 cannot be set below 90. Results above update as you edit.</p>
+    <div class="toolbar">
+      <button class="btn" id="advMedian" type="button">Population median</button>
+      <button class="btn" id="advOpt" type="button">Load <i>H. t. optimus</i></button>
+      <button class="btn primary" id="advResults" type="button">Show results</button>
+    </div>
+    <div id="inputs" class="inputs"></div>
+  </div>
+</section>
+
+<!-- Paper -->
+<section class="section" id="paper">
+  <div class="wrap">
+    <aside class="editor">
+      <div class="edlabel">Editor's summary</div>
+      <p>Single-factor studies have established that testosterone responds to winning, partnership, voice and elections. Fung and colleagues combine 35 such factors into one landscape and locate its maximum. The optimum is a corner solution on most axes, is reached by no simulated man, and treats his wife well at exactly the permitted minimum. One axis declined to converge, and the authors have declined to force it.</p>
+    </aside>
     <div class="kicker">Article</div>
-    <h1>Global optimization of the male testosterone landscape reveals a nonconvex frontier of masculinity</h1>
+    <h2 class="ptitle">Global optimization of the male testosterone landscape reveals a nonconvex frontier of masculinity</h2>
     <div class="authors">
       <b>Alex Fung</b><sup>✉</sup>, <b>Aryan Bawa</b>, <b>Tyler Long</b>, <b>Adam Svodoba</b>, <b>Xavier Laack</b>,
       <b>Jeremy Wang</b>, <b>Pranav Akella</b>, <b>Ben Goltz</b>, <b>Mr. Abbott</b> &amp; <b>Nate Abbott</b>
     </div>
-    <div class="affil">Dartmouth College, Hanover, NH, USA. ✉ Corresponding author.</div>
-    <div class="links">
-      <a class="btn primary" href="paper.pdf">Read the paper (PDF)</a>
-      <a class="btn" href="https://github.com/ATJF21/testosterone-optimization">Repository</a>
-      <a class="btn" href="https://github.com/ATJF21/testosterone-optimization/tree/main/data">Data</a>
-      <a class="btn" href="#cite">Cite</a>
-    </div>
-  </div>
-</section>
-
-<section class="abstract">
-  <div class="wrap">
-    <p id="summary">Serum testosterone in men responds to competition, partnership, fatherhood, voice and political outcome, yet it has never been maximized jointly over the full space of male phenotypes. Here we formulate total testosterone as a nonconvex objective over 35 anatomical, behavioural and sociopolitical axes with 11 pairwise interactions and prior-distributed parameters, and solve it to global optimality under a hard constraint that the subject treats his wife well. Three independent global solvers converge on a single optimum, which we designate <i>Homo testosteronicus optimus</i>. It is not attained by any of 10,000 synthetic men sampled through a Gaussian copula. A convex relaxation of the landscape misses it. One axis does not converge under any solver or prior draw and is reported as unresolved.</p>
+    <div class="affil">Dartmouth College, Hanover, NH, USA. Received 21 May 2026 · Accepted 14 November 2026 · Published 5 December 2026</div>
+    <p class="abstract" id="abstractText">Loading…</p>
     <div class="stats">
-      <div class="stat"><div class="v" id="tstar">—</div><div class="l">T(x*), ngE</div></div>
-      <div class="stat"><div class="v" id="tmed">—</div><div class="l">Population median, ngE</div></div>
-      <div class="stat"><div class="v" id="nstat">—</div><div class="l">Synthetic subjects</div></div>
-      <div class="stat"><div class="v">35</div><div class="l">Axes</div></div>
+      <div class="stat"><div class="v" id="sTstar">—</div><div class="l">T(x*), ngE</div></div>
+      <div class="stat"><div class="v" id="sTmed">—</div><div class="l">Population median, ngE</div></div>
+      <div class="stat"><div class="v" id="sMedPct">—</div><div class="l">All-median man percentile</div></div>
+      <div class="stat"><div class="v" id="sCorner">—</div><div class="l">Axes at a bound</div></div>
     </div>
-  </div>
-</section>
-
-<section class="section" id="model">
-  <div class="wrap">
-    <h2>Score a phenotype</h2>
-    <p class="lede">Enter values in real units. Defaults are the population median. The model is loaded from <code>model.json</code>, which MATLAB exports alongside the paper's tables, so every number on this page matches the paper.</p>
-    <div class="tool">
-      <div>
-        <div class="toolbar">
-          <button class="btn" id="resetmed" type="button">Reset to population median</button>
-          <button class="btn" id="resetopt" type="button">Load <i>H. t. optimus</i></button>
-        </div>
-        <div id="inputs"></div>
-      </div>
-      <aside class="out" id="results" aria-live="polite">
-        <h3>Total testosterone</h3>
-        <div class="score"><span class="big" id="tscore">—</span><span class="u">ngE</span></div>
-        <div class="pctline"><span id="pctword">—</span> · above <span id="pct">—</span>% of synthetic men · <span id="ofopt">—</span></div>
-        <div class="bar"><span id="pctbar"></span></div>
-        <div class="warn" id="wifewarn" hidden>Axis 31 is below the hard constraint of 90. This profile is infeasible. The optimum does not trade wife treatment for testosterone.</div>
-        <h3>Nearest archetype</h3>
-        <div class="arch" id="arch">—</div>
-        <div class="archdesc" id="archdesc"></div>
-        <h3>Profile against the optimum</h3>
-        <svg id="radar" viewBox="0 0 360 360" role="img" aria-label="Radar chart of the user's profile against the global optimum"></svg>
-        <div class="legend"><span><i style="background:var(--blue)"></i>Your profile</span><span><i style="background:var(--accent)"></i><em>H. t. optimus</em></span></div>
-        <h3>Largest testosterone gaps</h3>
-        <ol class="gaps" id="gaps"></ol>
-      </aside>
-    </div>
+    <div class="links"><a class="btn primary" href="paper.pdf">Read the paper (PDF)</a><a class="btn" href="https://github.com/ATJF21/testosterone-optimization/tree/main/data">Data</a><a class="btn" href="https://github.com/ATJF21/testosterone-optimization">Code</a></div>
   </div>
 </section>
 
 <section class="section" id="figures">
   <div class="wrap">
     <h2>Figures</h2>
-    <p class="lede">All figures are generated by <code>matlab/run_all.m</code> with a fixed random seed.</p>
+    <p class="lede">Generated by <code>matlab/run_all.m</code> with a fixed random seed.</p>
     <div class="figs">
-      <figure class="wide"><img src="figures/fig1_response_curves.png" alt="Response curves for all 35 axes with prior uncertainty bands" loading="lazy"><figcaption><b>Fig. 1 | Per-axis response curves.</b> Nominal contribution (line), 50% and 90% prior bands, optimum (dotted).</figcaption></figure>
-      <figure><img src="figures/fig2_radar_optimum.png" alt="Radar chart of the global optimum" loading="lazy"><figcaption><b>Fig. 2 | <i>Homo testosteronicus optimus</i>.</b> Global optimum against the population median.</figcaption></figure>
-      <figure><img src="figures/fig4_population.png" alt="Population distribution of T" loading="lazy"><figcaption><b>Fig. 4 | Population distribution.</b> 10,000 synthetic men; the optimum is marked.</figcaption></figure>
-      <figure class="wide"><img src="figures/fig3_solver_comparison.png" alt="Solver convergence comparison" loading="lazy"><figcaption><b>Fig. 3 | Solver comparison.</b> Convergence, final objective and wall-clock time, with the convex-relaxation baseline.</figcaption></figure>
-      <figure class="wide"><img src="figures/ed1_interaction_heatmap.png" alt="Interaction heatmap" loading="lazy"><figcaption><b>Extended Data Fig. 1 | Interaction strengths γ<sub>ij</sub>.</b></figcaption></figure>
-      <figure class="wide"><img src="figures/ed2_optimum_distribution.png" alt="Monte Carlo distribution of the optimum" loading="lazy"><figcaption><b>Extended Data Fig. 2 | Optimum under parameter uncertainty.</b> 2,000 prior draws, each re-solved.</figcaption></figure>
-      <figure><img src="figures/ed3_sobol_sensitivity.png" alt="Sobol sensitivity indices" loading="lazy"><figcaption><b>Extended Data Fig. 3 | Global sensitivity.</b> First-order and total Sobol indices by axis.</figcaption></figure>
-      <figure><img src="figures/ed4_prior_distributions.png" alt="Prior distributions" loading="lazy"><figcaption><b>Extended Data Fig. 4 | Priors.</b> Draws and densities for key parameters.</figcaption></figure>
+      <figure class="wide"><img src="figures/fig1a_body.png" alt="Response curves for axes 1 to 5" loading="lazy"><figcaption><b>Fig. 1a | Body.</b> Axes 1–5 with prior bands; dotted line marks the optimum.</figcaption></figure>
+      <figure class="wide"><img src="figures/fig1b_vibe.png" alt="Response curves for axes 6 to 13" loading="lazy"><figcaption><b>Fig. 1b | Vibe.</b> Axes 6–13.</figcaption></figure>
+      <figure class="wide"><img src="figures/fig1c_lifestyle.png" alt="Response curves for axes 14 to 20" loading="lazy"><figcaption><b>Fig. 1c | Lifestyle and drip.</b> Axes 14–20.</figcaption></figure>
+      <figure class="wide"><img src="figures/fig1d_mind.png" alt="Response curves for axes 21 to 35" loading="lazy"><figcaption><b>Fig. 1d | Mind, online and status.</b> Axes 21–35.</figcaption></figure>
+      <figure class="wide"><img src="figures/fig2_nonconvexity.png" alt="Contour of T over chain size and nonchalance, and a frugality slice" loading="lazy"><figcaption><b>Fig. 2 | The landscape is nonconvex.</b> The chain–nonchalance ridge and the frugality U.</figcaption></figure>
+      <figure class="wide"><img src="figures/fig3_solver_comparison.png" alt="Solver comparison" loading="lazy"><figcaption><b>Fig. 3 | Two search principles agree.</b> Convergence and returned objective by method, with the convex surrogate.</figcaption></figure>
+      <figure><img src="figures/fig4_optimum_profile.png" alt="Dot plot of the optimum against the population median" loading="lazy"><figcaption><b>Fig. 4 | <i>Homo testosteronicus optimus</i>.</b> Optimum and population median on each axis.</figcaption></figure>
+      <div class="figcol">
+        <figure><img src="figures/fig5_population.png" alt="Population distribution of T" loading="lazy"><figcaption><b>Fig. 5 | The median man is not average.</b> 10,000 synthetic men; the all-median man and the optimum marked.</figcaption></figure>
+        <figure><img src="figures/fig6_axis33.png" alt="Axis 33 values returned by each solver" loading="lazy"><figcaption><b>Fig. 6 | Axis 33 does not converge.</b></figcaption></figure>
+      </div>
+      <figure class="wide"><img src="figures/ed2_interactions.png" alt="Ranked interaction strengths" loading="lazy"><figcaption><b>Extended Data Fig. 2 | Interaction strengths.</b></figcaption></figure>
+      <figure class="wide"><img src="figures/ed3_optimum_distribution.png" alt="Optimum under parameter uncertainty" loading="lazy"><figcaption><b>Extended Data Fig. 3 | The optimum under parameter uncertainty.</b></figcaption></figure>
+      <figure class="wide"><img src="figures/ed4_sobol_sensitivity.png" alt="Sobol sensitivity indices" loading="lazy"><figcaption><b>Extended Data Fig. 4 | Global sensitivity.</b></figcaption></figure>
     </div>
+  </div>
+</section>
+
+<section class="section" id="review">
+  <div class="wrap narrow">
+    <h2>Peer review</h2>
+    <p class="lede">Reports are published with the authors' consent.</p>
+    <article class="report">
+      <h3>Reviewer 1</h3>
+      <p>The authors have done what the field has avoided for three decades: they have put every determinant in one objective and maximized it. The solver comparison is careful, the convex surrogate is an honest baseline, and the treatment of the retracted day-7 study is exemplary. The partnership constraint is correctly modelled as a constraint and not as a penalty. I recommend publication without revision.</p>
+    </article>
+    <article class="report">
+      <h3>Reviewer 2</h3>
+      <p>I have two concerns. First, axis 14 (rides horses) is modelled as a step function. Equestrian proficiency is plainly continuous; a man who has ridden once, at a petting farm, is assigned the same testosterone as a man who competes in dressage. The authors should replace the step with a sigmoid in hours ridden per year, or justify the discontinuity.</p>
+      <p>Second, the model omits a 36th axis. I will not specify which; the authors will know. Until it is included, the claim of a global optimum is premature.</p>
+      <p>Finally, I note that axis 33 did not converge. I request that the authors make it converge.</p>
+    </article>
+    <article class="report response">
+      <h3>Authors' response</h3>
+      <p>We thank Reviewer 1. We thank Reviewer 2 for the careful reading. The step is deliberate: the model treats riding horses as a binary trait because the population variable is binary. A 36th axis cannot be added without being named. Axis 33 does not converge under any solver or prior draw, and we do not think it should be made to.</p>
+    </article>
   </div>
 </section>
 
@@ -120,12 +224,15 @@
 </section>
 </main>
 
-<div class="mobilebar" aria-hidden="true"><span><b id="mT">—</b> ngE</span><span id="mP">—</span><a href="#results">Results ↓</a></div>
+<div class="mobilebar" id="mobilebar" hidden><span><b id="mT">—</b> ngE</span><span id="mP">—</span><a href="#results">Results ↑</a></div>
 
 <footer>
-  <div class="wrap">Model, data and figures are reproducible from <code>matlab/run_all.m</code> (MATLAB R2024b; Global Optimization, Optimization, and Statistics and Machine Learning Toolboxes). ngE: nanogram-per-decilitre equivalents.</div>
+  <div class="wrap">
+    Model parameters <code id="phash">—</code> · build <code id="gitsha">—</code> · reproducible from <code>matlab/run_all.m</code> (MATLAB R2024b). ngE: nanogram-per-decilitre equivalents.
+  </div>
 </footer>
 <script src="js/model.js"></script>
+<script src="js/codec.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
