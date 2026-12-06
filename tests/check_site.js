@@ -77,6 +77,8 @@ parseCSV(read('data/quiz_mapping.csv')).forEach((r) => {
   ok(inBounds(parseInt(r.column, 10), parseFloat(r.value)), 'quiz_mapping.csv ' + r.question + ' ' + r.option + ' = ' + r.value);
 });
 ok(AX[30].default >= 90, 'default axis 31 below 90');
+M.quiz.filter((q) => q.cols === 31).forEach((q) => (Array.isArray(q.options) ? q.options : [q.options])
+  .forEach((o) => ok(o.value >= 90, 'axis 31 option "' + o.label + '" maps below 90')));
 M.archetypes.forEach((h) => ok(h.x[30] >= 90, 'archetype ' + h.name + ' has axis 31 below 90'));
 M.tests.forEach((t) => ok(t.x[30] >= 90, 'test profile ' + t.name + ' has axis 31 below 90'));
 console.log('ok  ' + values.length + ' assessment values inside axis bounds; axis 31 >= 90 everywhere');

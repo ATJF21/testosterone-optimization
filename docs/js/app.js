@@ -206,6 +206,7 @@
       body.appendChild(lk);
       body.appendChild(nextBtn('Continue', true, function () { state.answers[q.id] = { value: q.options.value }; next(); }));
     }
+    document.querySelector('#quiz .keys').hidden = ['choice', 'stops', 'stance', 'chess'].indexOf(q.type) < 0;
     var act = document.activeElement;
     if (!act || (act.tagName !== 'TEXTAREA' && act.tagName !== 'INPUT')) {
       var ft = card.querySelector('.opt.on') || card.querySelector('.opt') || card.querySelector('.next') || h;
@@ -357,7 +358,7 @@
 
   function renderGaps(g, x) {
     var items = [];
-    g.forEach(function (v, i) { if (v !== null && v > 0.05) items.push([i + 1, v]); });
+    g.forEach(function (v, i) { if (v !== null && v > 0.05 && i + 1 !== 31) items.push([i + 1, v]); });   // axis 31 is a constraint, never a recommendation
     items.sort(function (a, b) { return b[1] - a[1]; });
     var host = $('rGaps'); host.innerHTML = '';
     if (!items.length) { host.innerHTML = '<li class="empty">No recoverable testosterone. You are at the frontier.</li>'; return; }
@@ -418,7 +419,7 @@
     var me = evaluateProfile(state.x), fr = evaluateProfile(state.friend);
     var wins = 0, losses = 0, ties = 0, rows = [];
     for (var k = 1; k <= 35; k++) {
-      if (k === 33) continue;
+      if (k === 33 || k === 31) continue;
       var gm = me.gaps[k - 1], gf = fr.gaps[k - 1], who;
       if (Math.abs(gm - gf) < 0.05) { who = 'tie'; ties++; }
       else if (gm < gf) { who = 'you'; wins++; } else { who = 'friend'; losses++; }
@@ -431,7 +432,7 @@
     var out = $('compareOut'); out.hidden = false;
     out.innerHTML = '<p class="verdict">' + verdict + '</p>' +
       '<p class="qhint">Friend: ' + fr.T.toFixed(1) + ' ngE, ' + ordinal(Math.floor(fr.percentile)) + ' percentile, ' + esc(fr.archetype) + '. ' +
-      'Axes won: you ' + wins + ', friend ' + losses + ', tied ' + ties + ' (axis 33 not contested).</p>' +
+      'Axes won: you ' + wins + ', friend ' + losses + ', tied ' + ties + ' (axes 31 and 33 not contested).</p>' +
       '<details><summary>Axis-by-axis winners</summary><ol class="winners">' +
       rows.map(function (r) {
         return '<li><span class="ax">' + r[0] + '</span> ' + esc(AX[r[0] - 1].label) + ' <b class="w-' + r[1] + '">' +
