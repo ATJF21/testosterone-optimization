@@ -1,0 +1,40 @@
+column,axis,label,role,kind,prompt,unit,lo,hi
+1,1,Cranial size,self,slider,"What is your head circumference, in cm?",cm (head circumference),53,63
+2,2,Penis size,self,slider,"Penis length, in cm?",cm,5,22
+3,3,Body hair,self,slider,"How much of your body has hair on it, in percent?",% coverage,0,100
+4,4,Body-hair shaving,self,slider,How much of that do you shave?,"0 none, 50 trimmed, 100 full",0,100
+5,5,Skincare,self,slider,How many skincare steps do you do a day?,steps/day,0,10
+14,14,Rides horses,self,choice,Do you ride horses?,no/yes,0,1
+15,15,Grilling,self,slider,How many times a week do you grill?,sessions/week,0,7
+16,16,Cooking,self,slider,How many meals a week do you actually cook?,meals/week,0,21
+18,18,Frugality,self,slider,"What share of your income do you save, in percent?","savings rate, %",0,80
+19,19,Chain size,self,slider,"How big is your chain, in mm?",mm,0,15
+20,20,Jewellery beyond a watch,self,slider,"How many pieces of jewellery do you wear on a normal day, not counting a watch?",pieces,0,10
+21,21,Toilet chess rating,self,slider,What is your chess rating (Elo)?,Elo,400,2800
+37,21,Toilet chess win rate,self,slider,"What share of your recent chess games did you win, in percent?",% (recent),0,100
+22,22,Reading papers,self,slider,How many research papers do you read a month?,papers/month,0,30
+23,23,Reading fiction,self,slider,How many novels do you read a year?,books/year,0,100
+38,23,Fiction genre,self,choice,What genre do you mostly read?,category,1,6
+24,24,Podcasts,self,slider,How many hours of podcasts do you listen to a day?,h/day,0,10
+25,25,General knowledge,self,quiz,(assessment item trivia),"trivia score, 0-100",0,100
+26,26,GPA,self,slider,What is your GPA?,0.0-4.0,0,4
+28,28,Vocabulary knowledge,self,quiz,(assessment item vocabknow),"% correct, 15-word test",0,100
+29,29,Being online,self,slider,"What is your screen time today, in hours?",screen h/day,0,16
+30,30,Friends who are girls,self,slider,How many of your friends are girls?,count,0,30
+31,31,Treats wife well,self,quiz,(assessment item wife),0-100,0,100
+32,32,Into politics,self,slider,How many hours a week do you spend on politics?,h/week,0,40
+39,32,Side won last election,self,choice,Did your side win the last election?,no/yes,0,1
+33,33,Pro-life-pro-choice,self,quiz,(assessment item stance),"0 pro-life, 100 pro-choice",0,100
+34,34,Incel-volcel,self,quiz,(assessment item volcel),"0 incel, 100 volcel",0,100
+35,35,Gooner-semen retention,self,quiz,(assessment item retention),"0 gooner, 100 retention",0,100
+6,6,Chalant-nonchalant,peer,slider,Is {name} chalant or nonchalant?,"0 chalant, 100 nonchalant",0,100
+7,7,Chud-Chad,peer,slider,Is {name} more chud or more Chad?,"0 chud, 100 Chad",0,100
+8,8,Jester-soldier,peer,slider,Is {name} more of a jester or a soldier?,"0 jester, 100 soldier",0,100
+9,9,Tweaker-chiller,peer,slider,Where does {name} land: tweaker or chiller?,"0 tweaker, 100 chiller",0,100
+10,10,Inhibition,peer,slider,How inhibited is {name}?,"0 high, 100 low",0,100
+11,11,Loudness,peer,slider,How loud is {name} in a room?,"0 quiet, 100 loud",0,100
+36,11,Voice pitch,peer,slider,How deep is {name}'s voice?,Hz,85,180
+12,12,Talkativeness,peer,slider,How much does {name} talk?,words/day,1000,30000
+13,13,Emotional vulnerability,peer,slider,How often does {name} open up about feelings?,disclosures/month,0,20
+17,17,Driving speed,peer,slider,How fast does {name} drive?,mph over limit,-10,30
+27,27,Vocabulary usage,peer,slider,How fancy are the words {name} actually uses day to day?,"0 plain, 100 sesquipedalian",0,100

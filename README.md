@@ -2,7 +2,7 @@
 
 [![site-check](https://github.com/ATJF21/testosterone-optimization/actions/workflows/ci.yml/badge.svg)](https://github.com/ATJF21/testosterone-optimization/actions/workflows/ci.yml)
 
-**[Take the assessment](https://atjf21.github.io/testosterone-optimization/)** · **[Paper (PDF)](paper/main.pdf)** · **[Data](data/)** · **[Code](matlab/)**
+**[Take the assessment](https://atjf21.github.io/testosterone-optimization/)** · **[Break Trip Profiles](https://atjf21.github.io/testosterone-optimization/trip.html)** · **[Paper (PDF)](paper/main.pdf)** · **[Data](data/)** · **[Code](matlab/)**
 
 <p>
   <img src="screenshots/desktop-2-quiz-stops.jpg" alt="Assessment card" width="49%">
@@ -14,15 +14,15 @@ Dartmouth College, Hanover, NH, USA
 
 ## Key findings
 
-- **The optimum.** Multistart SQP (GlobalSearch, MultiStart) and particle swarm optimization return the same best value, *T*(*x*\*) = **989.3 ngE**, 1.81 times the synthetic population median (545.8 ngE). No member of the 10,000-man population reaches it. The phenotype is *Homo testosteronicus optimus*.
-- **The median man is not average.** A man at the population median on every axis (axis 31 at 90) scores 584.8 ngE, above **78.0%** of the population. Wide marginals and penalty cliffs (tweaker, terminally online, gooner) pull many synthetic men down.
+- **The optimum.** Multistart SQP (GlobalSearch, MultiStart) and particle swarm optimization return the same best value, *T*(*x*\*) = **989.3 ngE**, 1.82 times the synthetic population median (543.0 ngE). No member of the 10,000-man population reaches it. The phenotype is *Homo testosteronicus optimus*.
+- **The median man is not average.** A man at the population median on every axis (axis 31 at 90) scores 581.8 ngE, above **77.7%** of the population. Wide marginals and penalty cliffs (tweaker, terminally online, gooner) pull many synthetic men down.
 - **The wife constraint costs less than the uncertainty.** Raising axis 31 from 90 to 100 costs 0.60 ngE (0.06% of *T*(*x*\*)). The 90% prior interval of the optimum is 153 ngE wide.
 - **It is a corner solution.** 18 of 35 axes are optimal at a bound of their range.
 - **Axis 33 is unresolved.** Every solver returns a different value, and across 2,000 prior draws it splits 50.7% / 49.3% between the two ends. The model takes no position.
 
 ## Abstract
 
-Testosterone in men responds to competition, partnership and fatherhood, voice and the outcome of national elections, but these determinants have only been studied one at a time. Here we formulate total testosterone as an objective over 35 anatomical, behavioural, financial, intellectual and sociopolitical axes, with 11 pairwise interactions and 113 prior-distributed parameters, and search it globally under the hard constraint that the subject treats his wife well. The landscape is nonconvex. Multistart sequential quadratic programming and particle swarm optimization, two distinct search principles, return the same best value, *T*(*x*\*) = 989.3 ngE, 1.81 times the median of a 10,000-man synthetic population and attained by none of its members. We designate this phenotype ***Homo testosteronicus optimus***. A man at the population median on every axis scores above 77.99% of the population. Treating one's wife well at 100 rather than 90 costs 0.60 ngE, which is smaller than the uncertainty in the optimum itself. A convex surrogate misses the optimum by 85.8 ngE. One axis does not converge under any solver or prior draw and is reported as unresolved.
+Testosterone in men responds to competition, partnership and fatherhood, voice and the outcome of national elections, but these determinants have only been studied one at a time. Here we formulate total testosterone as an objective over 35 anatomical, behavioural, financial, intellectual and sociopolitical axes, with 11 pairwise interactions and 113 prior-distributed parameters, and search it globally under the hard constraint that the subject treats his wife well. The landscape is nonconvex. Multistart sequential quadratic programming and particle swarm optimization, two distinct search principles, return the same best value, *T*(*x*\*) = 989.3 ngE, 1.82 times the median of a 10,000-man synthetic population and attained by none of its members. We designate this phenotype ***Homo testosteronicus optimus***. A man at the population median on every axis scores above 77.73% of the population. Treating one's wife well at 100 rather than 90 costs 0.60 ngE, which is smaller than the uncertainty in the optimum itself. A convex surrogate misses the optimum by 81.5 ngE. One axis does not converge under any solver or prior draw and is reported as unresolved.
 
 | Method | *T* at returned solution (ngE) | Wall-clock (s) | Model evaluations |
 |---|---:|---:|---:|
@@ -31,7 +31,7 @@ Testosterone in men responds to competition, partnership and fatherhood, voice a
 | particleswarm | 989.3 | 0.61 | 92,700 |
 | ga | 988.5 | 2.4 | 171,315 |
 | surrogateopt (1,500 evaluations) | 939.0 | 233.3 | 1,500 |
-| Convex surrogate (quadprog) | 903.4 | 0.05 | – |
+| Convex surrogate (concave QP) | 907.8 | <0.01 | – |
 
 No method certifies global optimality. *x*\* is the best value found by every method that converged.
 
@@ -66,9 +66,49 @@ $$T(x) = T_0 + \sum_{i=1}^{35} w_i f_i(x_i) + \sum_{(i,j)} \gamma_{ij}\, g_{ij}(
 
 There are 35 axes in real units, each with a parameterized response shape (skewed bells, sigmoids, a step, cliffs and a U), plus 11 signed interactions. All 113 parameters have priors. Axis 31 (treats wife well) is bounded below at 90 and is never traded for testosterone. Axis 33 is accepted as input. Its weight has prior mean zero, and the model does not converge on it.
 
-The model is defined once, in [`matlab/tt_model.m`](matlab/tt_model.m), and mirrored line for line in [`docs/js/model.js`](docs/js/model.js). The website reads `docs/model.json`, which MATLAB writes from the same parameter struct as the paper. Parameter hash: `907308681087`. CI checks that the two implementations agree on three test profiles to 10⁻⁹ relative error.
+The model is defined once, in [`matlab/tt_model.m`](matlab/tt_model.m), and mirrored line for line in [`docs/js/model.js`](docs/js/model.js). The website reads `docs/model.json`, which MATLAB writes from the same parameter struct as the paper. Parameter hash: `9a49ddc16d6b`. CI checks that the two implementations agree on three test profiles to 10⁻⁹ relative error.
 
-The assessment's 27 questions map to real-unit inputs (Methods table "Assessment instrument"; [`data/quiz_mapping.csv`](data/quiz_mapping.csv)). Axes that are not asked take the population median, and axis 31 takes 90. Archetypes are matched on each archetype's defining axes only. On 1,000 synthetic profiles no archetype exceeds 22.3% and every one appears ([`data/archetype_distribution.csv`](data/archetype_distribution.csv)).
+The assessment's 27 questions map to real-unit inputs (Methods table "Assessment instrument"; [`data/quiz_mapping.csv`](data/quiz_mapping.csv)). Axes that are not asked take the population median, and axis 31 takes 90. Archetypes are matched on each archetype's defining axes only. On 1,000 synthetic profiles no archetype exceeds 24.2% and every one appears ([`data/archetype_distribution.csv`](data/archetype_distribution.csv)).
+
+## Break Trip Profiles
+
+**[atjf21.github.io/testosterone-optimization/trip.html](https://atjf21.github.io/testosterone-optimization/trip.html)** is a multiplayer data-collection mode for the 11 people on the break trip (Alex Fung, Tyler Long, Adam Svoboda, Ahmad Herzallah, Aryan Bawa, Ben Goltz, Jeremy Wang, Luca Buccilli, Nate Abbott, Pranav Akella, Xavier Laack).
+
+1. Each player picks his face, sets a passcode and fills in the **self-reported** half of his profile.
+2. He is then given one other player to rate and fills in that player's **peer-rated** half: one question per screen, a slider between two named poles, the subject's face in a polaroid the whole time.
+3. Raters are a uniformly random **derangement** of the 11 players, drawn once by the first device to open the page and stored: everyone rates exactly one other person, everyone is rated by exactly one person, and nobody rates himself.
+4. When both halves are in, the profile is scored with the same `model.json` as the paper: score, percentile, nearest archetype, the six moves that would raise it most, and his position on all 35 curves. The board shows a leaderboard, a polaroid gallery and which profiles are still waiting on a self-report or a peer rating, without naming raters.
+
+**Privacy.** The self-reported half is encrypted on the player's device (AES-GCM, key from his passcode via PBKDF2) before it is stored, and is only published when both halves are in, so nobody else, including his rater, can read it before then. Raters never see self-reported answers. The rater assignment is stored lightly obfuscated and never displayed.
+
+**Shared store.** Responses live on [textdb.dev](https://textdb.dev), a free key-value text store, one record per player half plus one for the assignment; every record has exactly one writer. `trip.html?store=local` runs everything in one browser for testing.
+
+**Reset.** Sign in as Alex Fung, open *Organiser controls* at the bottom of your page, and press **Re-randomize raters** (new derangement, peer ratings discarded, self-reports kept) or **Wipe everything** (type `WIPE`; all answers and passcodes start over).
+
+### Which half each axis is on
+
+| Self-reported (28 inputs) | Peer-rated (11 inputs) |
+|---|---|
+| 1 cranial size, 2 penis size, 3 body hair, 4 body-hair shaving, 5 skincare | 6 chalant–nonchalant |
+| 14 rides horses, 15 grilling, 16 cooking | 7 chud–Chad |
+| 18 frugality (savings rate), 19 chain size, 20 jewellery | 8 jester–soldier |
+| 21 chess Elo and 21b recent win rate | 9 tweaker–chiller |
+| 22 papers read, 23 fiction read and 23b genre, 24 podcast hours | 10 inhibition (high–low) |
+| 25 general knowledge (tested: 5-question quiz) | 11 loudness and 11b voice depth |
+| 26 GPA | 12 talkativeness |
+| 28 vocabulary knowledge (tested: 15-word quiz) | 13 emotional vulnerability |
+| 29 screen time, 30 friends who are girls | 17 driving speed |
+| 31 treats wife well, 32 politics hours and 32b whether his side won | 27 vocabulary usage |
+| 33 pro-life–pro-choice, 34 incel–volcel, 35 gooner–retention | |
+
+The rule: things only the subject knows or can measure, and anything that can be tested, are self-reported; dispositions that other people judge better than the subject are peer-rated. The remaining axes not named in the brief went as follows: treats wife well (31), incel–volcel (34), gooner–retention (35) and pro-life–pro-choice (33) are self-reported, since a friend cannot observe them; voice depth sits with loudness on the peer side. The protocol is defined in [`matlab/tt_trip.m`](matlab/tt_trip.m) and exported to [`data/trip_protocol.csv`](data/trip_protocol.csv) and the paper's Data Collection section.
+
+### Vocabulary, not slang
+
+The old "vernacular" axes measured slang. They now measure vocabulary, everywhere (site, paper, code, figures, data):
+
+- **Axis 27, vocabulary usage** (peer-rated, 0 plain to 100 sesquipedalian): how big and unusual a vocabulary a man actually uses day to day. Inverted U peaking low, at 25.
+- **Axis 28, vocabulary knowledge** (tested): percent correct on 15 words drawn at random from a pool of 45 hard, niche words (*defenestration*, *pusillanimous*, *callipygian*, *sesquipedalian*, *apophenia*, …), each with four plausible definitions. Rises and levels off.
 
 ## Reproduce
 
@@ -80,6 +120,9 @@ All outputs are committed. You need MATLAB only to regenerate them.
 | Compile the paper only | `make paper` | `latexmk` (uses the committed `paper/generated/*.tex`) |
 | Check the site against MATLAB | `make test` | Node.js (no packages) |
 | View the site locally | `npx serve docs`, or any static file server pointed at `docs/` | – |
+| Carry the R2024b run forward to the vocabulary axes without MATLAB | `python3 python/carry_forward.py && python3 python/figures.py && make paper` | Python 3, numpy, scipy, matplotlib |
+
+**Current outputs.** The committed outputs were produced by `python/carry_forward.py`, not a fresh MATLAB run: the vocabulary change touches only axes 27–28, so the script reuses the R2024b run (commit `c09f9f4`) and updates everything those axes reach. Population columns 27–28 are re-drawn from the same copula normals under the new marginals and correlations; the optimum, the 2,000 Monte Carlo solutions and the solver end points are transported along axis 27 and re-polished with SQP (T\* is unchanged at 989.3 ngE); the Sobol indices, convex surrogate, near-optimal ranges, archetype shares and test profiles are recomputed; and the figures that show axes 27–28 (Fig. 1, 4, 5, ED 1–4) are redrawn in matplotlib. Solver wall-clock times and the convergence traces (Fig. 3) are from the R2024b run. `make all` with MATLAB replaces all of this.
 
 The site loads `model.json` with `fetch`, so opening `docs/index.html` directly from disk (`file://`) will not work. Serve the folder over HTTP instead.
 
@@ -95,6 +138,7 @@ The site loads `model.json` with `fetch`, so opening `docs/index.html` directly 
 | `solver_convergence.csv` | 83 kB | Best-so-far traces for each solver |
 | `copula_correlation.csv` | 18 kB | Population copula correlation matrix |
 | `quiz_mapping.csv` | 8 kB | Assessment answer → input value |
+| `trip_protocol.csv` | 4 kB | Break Trip Profiles: which half collects each input, and how |
 | `priors.csv` | 8 kB | Prior for every parameter |
 | `sensitivity_sobol.csv` | 5 kB | First-order and total Sobol indices |
 | `solver_optima.csv`, `axes.csv`, `interactions.csv`, `near_optimal_ranges.csv`, `archetype_distribution.csv`, `solver_results.csv`, `test_profiles.csv` | < 3 kB each | Supporting tables |
@@ -104,11 +148,12 @@ The site loads `model.json` with `fetch`, so opening `docs/index.html` directly 
 ## Repository layout
 
 ```
-matlab/      model, priors, population, solvers, surrogate, Monte Carlo, Sobol, archetypes, quiz, figures, exports
+matlab/      model, priors, population, solvers, surrogate, Monte Carlo, Sobol, archetypes, quiz, trip protocol, vocabulary pool, figures, exports
+python/      Python mirror of the model; carries the MATLAB run forward to the vocabulary axes and redraws the affected figures
 data/        CSV outputs
 figures/     PDF + PNG figures
 paper/       LaTeX source, generated tables and macros, compiled PDF
-docs/        GitHub Pages site (index.html, model.json, js/, css/, data/slang.json, og.png)
+docs/        GitHub Pages site (index.html, trip.html, model.json, js/, css/, assets/faces/, og.png)
 tests/       check_site.js (Node, no dependencies)
 screenshots/ site screenshots at 1280 px and 375 px
 ```

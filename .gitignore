@@ -8,3 +8,5 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 .DS_Store
 .claude/
+python/carry_forward_state.npz
+python/__pycache__/

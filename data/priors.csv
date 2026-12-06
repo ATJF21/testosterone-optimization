@@ -1,114 +1,114 @@
 name,axis,dist,a,b,nominal,role,source
-T0,0,Normal,200,15,200,"Baseline total testosterone (ngE)","expert-elicited"
-w1,1,LogNormal,40,0.2,40,"Weight, cranial size","expert-elicited"
-mu1,1,Normal,58.5,0.4,58.5,"Peak head circumference (cm)","expert-elicited"
-sL1,1,LogNormal,1.5,0.2,1.5,"Left (small-head) width (cm)","expert-elicited"
-sR1,1,LogNormal,3.5,0.2,3.5,"Right (large-head) width (cm)","expert-elicited"
-w2,2,LogNormal,60,0.2,60,"Weight, penis size","expert-elicited"
-x02,2,Normal,13,0.6,13,"Sigmoid midpoint (cm)","expert-elicited"
-k2,2,LogNormal,1.4,0.2,1.4,"Sigmoid scale (cm)","expert-elicited"
-w3,3,LogNormal,15,0.2,15,"Slope, body hair","expert-elicited"
-w4,4,LogNormal,5,0.3,5,"Slope, shaving (direct)","expert-elicited"
-w5,5,LogNormal,15,0.2,15,"Weight, skincare","expert-elicited"
-mu5,5,Normal,2,0.3,2,"Peak skincare steps","expert-elicited"
-sL5,5,LogNormal,1.2,0.2,1.2,"Left width (steps)","expert-elicited"
-sR5,5,LogNormal,4.5,0.2,4.5,"Right width (steps)","expert-elicited"
-w6,6,LogNormal,35,0.2,35,"Weight, nonchalance","expert-elicited"
-mu6,6,Normal,80,4,80,"Peak nonchalance","expert-elicited"
-sL6,6,LogNormal,30,0.2,30,"Left width","expert-elicited"
-sR6,6,LogNormal,40,0.2,40,"Right width","expert-elicited"
-w7,7,LogNormal,50,0.2,50,"Slope, Chad","expert-elicited"
-w8,8,LogNormal,25,0.2,25,"Weight, soldier","expert-elicited"
-mu8,8,Normal,70,4,70,"Peak jester-soldier","expert-elicited"
-s8,8,LogNormal,18,0.2,18,"Width","expert-elicited"
-w9,9,LogNormal,30,0.2,30,"Weight, chiller","expert-elicited"
-xc9,9,Normal,8,1.5,8,"Tweaker cliff location","expert-elicited"
-k9,9,LogNormal,1.5,0.2,1.5,"Tweaker cliff sharpness","expert-elicited"
-c9,9,LogNormal,1.2,0.2,1.2,"Tweaker cliff depth","expert-elicited"
-w10,10,LogNormal,25,0.2,25,"Weight, low inhibition","expert-elicited"
-mu10,10,Normal,65,4,65,"Peak low inhibition","expert-elicited"
-s10,10,LogNormal,20,0.2,20,"Width","expert-elicited"
-p10,10,Beta,10,10,0.5,"Full-disinhibition liability","expert-elicited"
-w11,11,LogNormal,8,0.3,8,"Slope, loudness","expert-elicited"
+T0,0,Normal,200,15,200,Baseline total testosterone (ngE),expert-elicited
+w1,1,LogNormal,40,0.2,40,"Weight, cranial size",expert-elicited
+mu1,1,Normal,58.5,0.4,58.5,Peak head circumference (cm),expert-elicited
+sL1,1,LogNormal,1.5,0.2,1.5,Left (small-head) width (cm),expert-elicited
+sR1,1,LogNormal,3.5,0.2,3.5,Right (large-head) width (cm),expert-elicited
+w2,2,LogNormal,60,0.2,60,"Weight, penis size",expert-elicited
+x02,2,Normal,13,0.6,13,Sigmoid midpoint (cm),expert-elicited
+k2,2,LogNormal,1.4,0.2,1.4,Sigmoid scale (cm),expert-elicited
+w3,3,LogNormal,15,0.2,15,"Slope, body hair",expert-elicited
+w4,4,LogNormal,5,0.3,5,"Slope, shaving (direct)",expert-elicited
+w5,5,LogNormal,15,0.2,15,"Weight, skincare",expert-elicited
+mu5,5,Normal,2,0.3,2,Peak skincare steps,expert-elicited
+sL5,5,LogNormal,1.2,0.2,1.2,Left width (steps),expert-elicited
+sR5,5,LogNormal,4.5,0.2,4.5,Right width (steps),expert-elicited
+w6,6,LogNormal,35,0.2,35,"Weight, nonchalance",expert-elicited
+mu6,6,Normal,80,4,80,Peak nonchalance,expert-elicited
+sL6,6,LogNormal,30,0.2,30,Left width,expert-elicited
+sR6,6,LogNormal,40,0.2,40,Right width,expert-elicited
+w7,7,LogNormal,50,0.2,50,"Slope, Chad",expert-elicited
+w8,8,LogNormal,25,0.2,25,"Weight, soldier",expert-elicited
+mu8,8,Normal,70,4,70,Peak jester-soldier,expert-elicited
+s8,8,LogNormal,18,0.2,18,Width,expert-elicited
+w9,9,LogNormal,30,0.2,30,"Weight, chiller",expert-elicited
+xc9,9,Normal,8,1.5,8,Tweaker cliff location,expert-elicited
+k9,9,LogNormal,1.5,0.2,1.5,Tweaker cliff sharpness,expert-elicited
+c9,9,LogNormal,1.2,0.2,1.2,Tweaker cliff depth,expert-elicited
+w10,10,LogNormal,25,0.2,25,"Weight, low inhibition",expert-elicited
+mu10,10,Normal,65,4,65,Peak low inhibition,expert-elicited
+s10,10,LogNormal,20,0.2,20,Width,expert-elicited
+p10,10,Beta,10,10,0.5,Full-disinhibition liability,expert-elicited
+w11,11,LogNormal,8,0.3,8,"Slope, loudness",expert-elicited
 wp11,11,LogNormal,30,0.2,30,"Weight, low voice pitch","Dabbs1999,Puts2006,Puts2012"
-w12,12,LogNormal,20,0.2,20,"Weight, talkativeness","expert-elicited"
-mu12,12,LogNormal,7000,0.15,7000,"Peak words/day","expert-elicited"
-sL12,12,LogNormal,0.25,0.2,0.25,"Left width (log10 words)","expert-elicited"
-sR12,12,LogNormal,0.3,0.2,0.3,"Right width (log10 words)","expert-elicited"
-w13,13,LogNormal,15,0.2,15,"Weight, vulnerability","expert-elicited"
-mu13,13,LogNormal,1,0.3,1,"Peak disclosures/month","expert-elicited"
-sL13,13,LogNormal,0.8,0.2,0.8,"Left width","expert-elicited"
-sR13,13,LogNormal,4,0.2,4,"Right width","expert-elicited"
-w14,14,LogNormal,45,0.2,45,"Step height, rides horses","expert-elicited"
-w15,15,LogNormal,40,0.2,40,"Slope, grilling","expert-elicited"
-w16,16,LogNormal,8,0.3,8,"Slope, cooking","expert-elicited"
-w17,17,LogNormal,20,0.2,20,"Weight, driving speed","Ellingrod1997"
-mu17,17,Normal,9,1.5,9,"Peak mph over limit","expert-elicited"
-s17,17,LogNormal,8,0.2,8,"Width (mph)","expert-elicited"
-w18,18,LogNormal,20,0.2,20,"Weight, frugality","expert-elicited"
-m18,18,Beta,19,21,0.475,"Frugality trough (fraction of range)","expert-elicited"
-w19,19,LogNormal,15,0.2,15,"Weight, chain size","expert-elicited"
-mu19,19,Normal,5,0.7,5,"Peak chain size (mm)","expert-elicited"
-s19,19,LogNormal,3,0.2,3,"Width (mm)","expert-elicited"
-w20,20,LogNormal,15,0.2,15,"Weight, jewellery","expert-elicited"
-l20,20,LogNormal,1.5,0.2,1.5,"Jewellery decay length (pieces)","expert-elicited"
-w21,21,LogNormal,20,0.2,20,"Weight, toilet chess","Mazur1992"
-wr21,21,Normal,50,3,50,"Win-rate slope inversion point (%)","Mazur1992"
-w22,22,LogNormal,6,0.3,6,"Slope, reading papers","expert-elicited"
-w23,23,LogNormal,10,0.2,10,"Weight, fiction genre","expert-elicited"
-gen1,23,Normal,1,0.15,1,"Genre modifier: war/history","expert-elicited"
-gen2,23,Normal,0.2,0.15,0.2,"Genre modifier: literary","expert-elicited"
-gen3,23,Normal,0.3,0.15,0.3,"Genre modifier: science fiction","expert-elicited"
-gen4,23,Normal,0,0.15,0,"Genre modifier: fantasy","expert-elicited"
-gen5,23,Normal,-0.2,0.15,-0.2,"Genre modifier: self-help","expert-elicited"
-gen6,23,Normal,-1,0.15,-1,"Genre modifier: romantasy","expert-elicited"
-w24,24,LogNormal,12,0.2,12,"Weight, podcasts","expert-elicited"
-mu24,24,Normal,1,0.2,1,"Peak podcast h/day","expert-elicited"
-s24,24,LogNormal,0.9,0.2,0.9,"Width (h)","expert-elicited"
-q24,24,LogNormal,0.15,0.2,0.15,"Penalty slope past 3 h/day","expert-elicited"
-w25,25,LogNormal,15,0.2,15,"Slope, general knowledge","expert-elicited"
-w26,26,LogNormal,15,0.2,15,"Weight, GPA","expert-elicited"
-mu26,26,Normal,3.6,0.08,3.6,"Peak GPA","expert-elicited"
-sL26,26,LogNormal,0.7,0.2,0.7,"Left width (GPA)","expert-elicited"
-sR26,26,LogNormal,1,0.2,1,"Right width (GPA)","expert-elicited"
-f26,26,Beta,10,10,0.5,"Sub-2.5 falloff depth","expert-elicited"
-w27,27,LogNormal,12,0.2,12,"Weight, vernacular usage","expert-elicited"
-mu27,27,LogNormal,1,0.3,1,"Peak slang terms/100 words","expert-elicited"
-sL27,27,LogNormal,0.8,0.2,0.8,"Left width","expert-elicited"
-sR27,27,LogNormal,3,0.2,3,"Right width","expert-elicited"
-w28,28,LogNormal,10,0.2,10,"Weight, vernacular knowledge","expert-elicited"
-l28,28,LogNormal,25,0.2,25,"Saturation scale","expert-elicited"
-w29,29,LogNormal,25,0.2,25,"Weight, being online","expert-elicited"
-xc29,29,Normal,12,0.5,12,"Terminally-online cliff (h/day)","expert-elicited"
-k29,29,LogNormal,0.4,0.2,0.4,"Cliff sharpness (h)","expert-elicited"
-w30,30,LogNormal,12,0.2,12,"Weight, friends who are girls","expert-elicited"
-mu30,30,Normal,4,0.7,4,"Peak count","expert-elicited"
-sL30,30,LogNormal,2.5,0.2,2.5,"Left width","expert-elicited"
-sR30,30,LogNormal,7,0.2,7,"Right width","expert-elicited"
-w31,31,LogNormal,6,0.3,6,"Partnership testosterone cost","Gray2002,Gettler2011"
-w32,32,LogNormal,15,0.2,15,"Weight, politics","Stanton2009"
-pos32,32,LogNormal,0.3,0.3,0.3,"Relative gain if side won","Stanton2009"
-neg32,32,LogNormal,1,0.2,1,"Relative loss if side lost","Stanton2009"
-pwin,32,Beta,50,50,0.5,"Prior probability own side wins","expert-elicited"
-w33,33,Normal,0,40,0,"Weight, axis 33 (unresolved)","expert-elicited"
-w34,34,LogNormal,35,0.2,35,"Weight, incel-volcel","expert-elicited"
-l34,34,LogNormal,30,0.2,30,"Concavity scale","expert-elicited"
-w35,35,LogNormal,80,0.15,80,"Weight, gooner-retention","expert-elicited"
-l35,35,LogNormal,30,0.2,30,"Retention saturation scale","expert-elicited"
-a35,35,Beta,8,12,0.4,"Day-7 spike amplitude","Jiang2003 (retracted)"
-mu35,35,Normal,70,1.5,70,"Day-7 spike location","Jiang2003 (retracted)"
-s35,35,LogNormal,2.5,0.2,2.5,"Day-7 spike width","Jiang2003 (retracted)"
-g1,-1,LogNormal,15,0.2,15,"Body hair x shaving (wipe-out)","expert-elicited"
-xs1,-1,Normal,75,3,75,"Shave level at half wipe-out","expert-elicited"
-ks1,-1,LogNormal,6,0.2,6,"Wipe-out sharpness","expert-elicited"
-g2,-2,LogNormal,25,0.2,25,"Chain x nonchalance","expert-elicited"
-g3,-3,LogNormal,40,0.2,40,"Being online x vernacular usage","expert-elicited"
-g4,-4,LogNormal,12,0.2,12,"Quiet x deep voice","Puts2006"
-g5,-5,LogNormal,15,0.2,15,"Grilling x cooking","expert-elicited"
-g6,-6,LogNormal,10,0.2,10,"Chain x jewellery (drip budget)","expert-elicited"
-b6,-6,Normal,1.3,0.1,1.3,"Drip budget (chain-equivalents)","expert-elicited"
-g7,-7,LogNormal,6,0.2,6,"Skincare x Chad","expert-elicited"
-g8,-8,LogNormal,15,0.2,15,"Talkativeness x vulnerability","expert-elicited"
-g9,-9,LogNormal,15,0.2,15,"Driving speed x tweaker","expert-elicited"
-g10,-10,LogNormal,10,0.2,10,"Podcasts x being online","expert-elicited"
-g11,-11,LogNormal,10,0.2,10,"Horses x grilling (ranch synergy)","expert-elicited"
+w12,12,LogNormal,20,0.2,20,"Weight, talkativeness",expert-elicited
+mu12,12,LogNormal,7000,0.15,7000,Peak words/day,expert-elicited
+sL12,12,LogNormal,0.25,0.2,0.25,Left width (log10 words),expert-elicited
+sR12,12,LogNormal,0.3,0.2,0.3,Right width (log10 words),expert-elicited
+w13,13,LogNormal,15,0.2,15,"Weight, vulnerability",expert-elicited
+mu13,13,LogNormal,1,0.3,1,Peak disclosures/month,expert-elicited
+sL13,13,LogNormal,0.8,0.2,0.8,Left width,expert-elicited
+sR13,13,LogNormal,4,0.2,4,Right width,expert-elicited
+w14,14,LogNormal,45,0.2,45,"Step height, rides horses",expert-elicited
+w15,15,LogNormal,40,0.2,40,"Slope, grilling",expert-elicited
+w16,16,LogNormal,8,0.3,8,"Slope, cooking",expert-elicited
+w17,17,LogNormal,20,0.2,20,"Weight, driving speed",Ellingrod1997
+mu17,17,Normal,9,1.5,9,Peak mph over limit,expert-elicited
+s17,17,LogNormal,8,0.2,8,Width (mph),expert-elicited
+w18,18,LogNormal,20,0.2,20,"Weight, frugality",expert-elicited
+m18,18,Beta,19,21,0.475,Frugality trough (fraction of range),expert-elicited
+w19,19,LogNormal,15,0.2,15,"Weight, chain size",expert-elicited
+mu19,19,Normal,5,0.7,5,Peak chain size (mm),expert-elicited
+s19,19,LogNormal,3,0.2,3,Width (mm),expert-elicited
+w20,20,LogNormal,15,0.2,15,"Weight, jewellery",expert-elicited
+l20,20,LogNormal,1.5,0.2,1.5,Jewellery decay length (pieces),expert-elicited
+w21,21,LogNormal,20,0.2,20,"Weight, toilet chess",Mazur1992
+wr21,21,Normal,50,3,50,Win-rate slope inversion point (%),Mazur1992
+w22,22,LogNormal,6,0.3,6,"Slope, reading papers",expert-elicited
+w23,23,LogNormal,10,0.2,10,"Weight, fiction genre",expert-elicited
+gen1,23,Normal,1,0.15,1,Genre modifier: war/history,expert-elicited
+gen2,23,Normal,0.2,0.15,0.2,Genre modifier: literary,expert-elicited
+gen3,23,Normal,0.3,0.15,0.3,Genre modifier: science fiction,expert-elicited
+gen4,23,Normal,0,0.15,0,Genre modifier: fantasy,expert-elicited
+gen5,23,Normal,-0.2,0.15,-0.2,Genre modifier: self-help,expert-elicited
+gen6,23,Normal,-1,0.15,-1,Genre modifier: romantasy,expert-elicited
+w24,24,LogNormal,12,0.2,12,"Weight, podcasts",expert-elicited
+mu24,24,Normal,1,0.2,1,Peak podcast h/day,expert-elicited
+s24,24,LogNormal,0.9,0.2,0.9,Width (h),expert-elicited
+q24,24,LogNormal,0.15,0.2,0.15,Penalty slope past 3 h/day,expert-elicited
+w25,25,LogNormal,15,0.2,15,"Slope, general knowledge",expert-elicited
+w26,26,LogNormal,15,0.2,15,"Weight, GPA",expert-elicited
+mu26,26,Normal,3.6,0.08,3.6,Peak GPA,expert-elicited
+sL26,26,LogNormal,0.7,0.2,0.7,Left width (GPA),expert-elicited
+sR26,26,LogNormal,1,0.2,1,Right width (GPA),expert-elicited
+f26,26,Beta,10,10,0.5,Sub-2.5 falloff depth,expert-elicited
+w27,27,LogNormal,12,0.2,12,"Weight, vocabulary usage",expert-elicited
+mu27,27,LogNormal,25,0.2,25,Peak vocabulary usage (0-100),expert-elicited
+sL27,27,LogNormal,12,0.2,12,Left width,expert-elicited
+sR27,27,LogNormal,30,0.2,30,Right width,expert-elicited
+w28,28,LogNormal,10,0.2,10,"Weight, vocabulary knowledge",expert-elicited
+l28,28,LogNormal,25,0.2,25,Saturation scale,expert-elicited
+w29,29,LogNormal,25,0.2,25,"Weight, being online",expert-elicited
+xc29,29,Normal,12,0.5,12,Terminally-online cliff (h/day),expert-elicited
+k29,29,LogNormal,0.4,0.2,0.4,Cliff sharpness (h),expert-elicited
+w30,30,LogNormal,12,0.2,12,"Weight, friends who are girls",expert-elicited
+mu30,30,Normal,4,0.7,4,Peak count,expert-elicited
+sL30,30,LogNormal,2.5,0.2,2.5,Left width,expert-elicited
+sR30,30,LogNormal,7,0.2,7,Right width,expert-elicited
+w31,31,LogNormal,6,0.3,6,Partnership testosterone cost,"Gray2002,Gettler2011"
+w32,32,LogNormal,15,0.2,15,"Weight, politics",Stanton2009
+pos32,32,LogNormal,0.3,0.3,0.3,Relative gain if side won,Stanton2009
+neg32,32,LogNormal,1,0.2,1,Relative loss if side lost,Stanton2009
+pwin,32,Beta,50,50,0.5,Prior probability own side wins,expert-elicited
+w33,33,Normal,0,40,0,"Weight, axis 33 (unresolved)",expert-elicited
+w34,34,LogNormal,35,0.2,35,"Weight, incel-volcel",expert-elicited
+l34,34,LogNormal,30,0.2,30,Concavity scale,expert-elicited
+w35,35,LogNormal,80,0.15,80,"Weight, gooner-retention",expert-elicited
+l35,35,LogNormal,30,0.2,30,Retention saturation scale,expert-elicited
+a35,35,Beta,8,12,0.4,Day-7 spike amplitude,Jiang2003 (retracted)
+mu35,35,Normal,70,1.5,70,Day-7 spike location,Jiang2003 (retracted)
+s35,35,LogNormal,2.5,0.2,2.5,Day-7 spike width,Jiang2003 (retracted)
+g1,-1,LogNormal,15,0.2,15,Body hair x shaving (wipe-out),expert-elicited
+xs1,-1,Normal,75,3,75,Shave level at half wipe-out,expert-elicited
+ks1,-1,LogNormal,6,0.2,6,Wipe-out sharpness,expert-elicited
+g2,-2,LogNormal,25,0.2,25,Chain x nonchalance,expert-elicited
+g3,-3,LogNormal,40,0.2,40,Being online x vocabulary usage,expert-elicited
+g4,-4,LogNormal,12,0.2,12,Quiet x deep voice,Puts2006
+g5,-5,LogNormal,15,0.2,15,Grilling x cooking,expert-elicited
+g6,-6,LogNormal,10,0.2,10,Chain x jewellery (drip budget),expert-elicited
+b6,-6,Normal,1.3,0.1,1.3,Drip budget (chain-equivalents),expert-elicited
+g7,-7,LogNormal,6,0.2,6,Skincare x Chad,expert-elicited
+g8,-8,LogNormal,15,0.2,15,Talkativeness x vulnerability,expert-elicited
+g9,-9,LogNormal,15,0.2,15,Driving speed x tweaker,expert-elicited
+g10,-10,LogNormal,10,0.2,10,Podcasts x being online,expert-elicited
+g11,-11,LogNormal,10,0.2,10,Horses x grilling (ranch synergy),expert-elicited
