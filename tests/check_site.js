@@ -7,6 +7,9 @@
 //    (docs/model.json quiz and data/quiz_mapping.csv), and axis 31 >= 90 in
 //    every default and archetype.
 // 3. Round-trips every assessment value through the share-link codec.
+// 4. Vocabulary pool: 15 distinct words per draw, answer index exact.
+// 5. Break Trip: every input on exactly one side, derangements valid and
+//    near uniform, axis-31 floor, slider mapping in bounds.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +23,9 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(read('docs/js/model.js'), sandbox);
 vm.runInContext(read('docs/js/codec.js'), sandbox);
-const TT = sandbox.TTModel, Codec = sandbox.TTCodec;
+vm.runInContext(read('docs/js/vocab.js'), sandbox);
+vm.runInContext(read('docs/js/trip-core.js'), sandbox);
+const TT = sandbox.TTModel, Codec = sandbox.TTCodec, Vocab = sandbox.TTVocab, Trip = sandbox.TTTrip;
 const M = JSON.parse(read('docs/model.json'));
 const AX = M.axes;
 
@@ -71,6 +76,7 @@ M.quiz.forEach((q) => {
   opts.forEach((o) => { values.push([cols[0], o.value]); ok(inBounds(cols[0], o.value), q.id + ': ' + o.label + ' = ' + o.value + ' outside axis bounds'); });
   if (q.follow && q.follow.options) q.follow.options.forEach((o) => { values.push([cols[1], o.value]); ok(inBounds(cols[1], o.value), q.id + ' follow-up: ' + o.value); });
   if (q.type === 'mcq') for (let n = 0; n <= 5; n++) { values.push([cols[0], 20 * n]); ok(inBounds(cols[0], 20 * n), q.id + ': ' + 20 * n); }
+  if (q.type === 'vocab') for (let n = 0; n <= q.items.n; n++) { const v = Math.round(100 * n / q.items.n); values.push([cols[0], v]); ok(inBounds(cols[0], v), q.id + ': ' + v); }
 });
 parseCSV(read('data/quiz_mapping.csv')).forEach((r) => {
   if (r.value === '' || r.value === 'NaN') return;
@@ -90,6 +96,72 @@ values.forEach(([col, v]) => {
   ok(Math.abs(y[col - 1] - v) < 1e-9, 'codec round-trip column ' + col + ' value ' + v);
 });
 console.log('ok  share-link codec exact for all assessment values');
+
+// 4. vocabulary test pool
+const vq = M.quiz.find((q) => q.type === 'vocab');
+ok(!!vq, 'vocabulary test missing from the assessment');
+if (vq) {
+  const V = vq.items;
+  ok(V.n === 15, 'vocabulary test should draw 15 words, found ' + V.n);
+  ok(V.pool.length >= 3 * V.n, 'vocabulary pool too small: ' + V.pool.length);
+  const words = {};
+  V.pool.forEach((w) => {
+    ok(!words[w.word], 'duplicate vocabulary word ' + w.word); words[w.word] = true;
+    ok(w.choices.length === 4 && new Set(w.choices).size === 4, w.word + ': needs 4 distinct definitions');
+  });
+  let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (let r = 0; r < 50; r++) {
+    const d = Vocab.draw(V, rnd);
+    ok(d.length === V.n && new Set(d.map((x) => x.word)).size === V.n, 'vocabulary draw not 15 distinct words');
+    d.forEach((x) => ok(x.choices[x.answer] === V.pool.find((w) => w.word === x.word).choices[0], x.word + ': answer index wrong'));
+    ok(Vocab.score(d, d.map((x) => x.answer)).value === 100, 'all-correct vocabulary score is not 100');
+  }
+  console.log('ok  vocabulary pool of ' + V.pool.length + ', 15 drawn, answers and scores exact');
+}
+
+// 5. Break Trip protocol and logic
+const TR = M.trip, cols = TR.items.map((t) => t.col).sort((a, b) => a - b);
+ok(JSON.stringify(cols) === JSON.stringify(Array.from({ length: 39 }, (_, i) => i + 1)), 'trip: every column 1-39 must be assigned exactly once');
+ok(TR.players.length === 11, 'trip: expected 11 players');
+TR.items.forEach((t) => {
+  const a = AX[t.col - 1];
+  ok(t.role === 'self' || t.role === 'peer', 'trip col ' + t.col + ': role');
+  if (t.role === 'peer') {
+    ok(t.kind === 'slider' && t.prompts.length >= 2, 'trip col ' + t.col + ': peer items are sliders with several wordings');
+    t.prompts.forEach((p) => ok(p.indexOf('{name}') >= 0, 'trip col ' + t.col + ': peer wording without {name}: ' + p));
+    ok(!!t.left && !!t.right, 'trip col ' + t.col + ': peer slider needs two poles');
+  }
+  if (t.kind === 'slider') {
+    ok(t.default >= a.lo && t.default <= a.hi, 'trip col ' + t.col + ': default out of bounds');
+    for (let s = 0; s <= Trip.SMAX; s += 50) {
+      const v = Trip.toValue(s, t);
+      ok(v >= a.lo - 1e-9 && v <= a.hi + 1e-9, 'trip col ' + t.col + ': slider value out of bounds');
+      ok(Math.abs(Trip.toValue(Trip.toSlider(v, t), t) - v) <= t.step + 1e-9, 'trip col ' + t.col + ': slider round trip');
+    }
+    if (t.skip && t.skip.label) ok(t.skip.value >= a.lo && t.skip.value <= a.hi, 'trip col ' + t.col + ': skip value');
+  }
+  if (t.kind === 'choice') (Array.isArray(t.options) ? t.options : [t.options]).forEach((o) => ok(inBounds(t.col, o.value), 'trip col ' + t.col + ': option out of bounds'));
+  if (t.kind === 'quiz') ok(M.quiz.some((q) => q.id === t.quiz), 'trip col ' + t.col + ': unknown assessment item ' + t.quiz);
+});
+const peerAxes = TR.items.filter((t) => t.role === 'peer').map((t) => t.col);
+[6, 7, 8, 9, 10, 11, 12, 13, 17, 27, 36].forEach((c) => ok(peerAxes.indexOf(c) >= 0, 'trip: column ' + c + ' should be peer-rated'));
+let seed = 11; const rnd2 = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+const hits = Array.from({ length: 11 }, () => new Array(11).fill(0));
+for (let r = 0; r < 3000; r++) {
+  const p = Trip.derangement(11, rnd2);
+  ok(Trip.isDerangement(p), 'trip: not a derangement ' + p);
+  const ns = 'ttbt-test' + r;
+  ok(JSON.stringify(Trip.showAssign(Trip.hideAssign(p, ns), ns)) === JSON.stringify(p), 'trip: assignment encoding round trip');
+  p.forEach((v, i) => hits[i][v]++);
+}
+hits.forEach((row, i) => row.forEach((n, j) => { if (i === j) ok(n === 0, 'trip: self-rating drawn'); else ok(n > 3000 / 10 * 0.75 && n < 3000 / 10 * 1.25, 'trip: assignment ' + i + '->' + j + ' drawn ' + n + ' times of 3000'); }));
+const xdef = AX.map((a) => a.default);
+ok(Trip.buildX(xdef, { 31: 50 }, {})[30] === 90, 'trip: axis 31 must be floored at 90');
+ok(Math.abs(TT.evaluate(Trip.buildX(xdef, {}, {}), M.params).T - parseFloat(profiles[0].T)) < 1e-9, 'trip: empty profile should equal the median test profile');
+ok(Trip.status(null, null) === 'self' && Trip.status({ done: true }, null) === 'peer' && Trip.status({ done: true }, { done: true }) === 'reveal' &&
+   Trip.status({ done: true, revealed: { values: {} } }, { done: true }) === 'complete', 'trip: status logic');
+ok(Trip.prompt(TR.items.find((t) => t.col === 6), 'Adam', 'adam-svoboda').indexOf('Adam') >= 0, 'trip: first name not substituted');
+console.log('ok  trip: 39 inputs split ' + TR.selfCols.length + ' self / ' + TR.peerCols.length + ' peer; 3,000 derangements valid and near uniform');
 
 console.log(failures ? '\n' + failures + ' of ' + checks + ' checks failed' : '\nall ' + checks + ' checks passed');
 process.exit(failures ? 1 : 0);

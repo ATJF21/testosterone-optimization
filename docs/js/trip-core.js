@@ -81,7 +81,8 @@
 
   // ---------------------------------------------------------- crypto
   var subtle = (global.crypto && global.crypto.subtle) || null;
-  var te = new TextEncoder(), td = new TextDecoder();
+  var te = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+  var td = typeof TextDecoder !== 'undefined' ? new TextDecoder() : null;
   function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
   function unhex(h) { var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(2 * i, 2), 16); return a; }
   function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }

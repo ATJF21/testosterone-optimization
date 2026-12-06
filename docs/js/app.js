@@ -15,7 +15,7 @@
     ['Online, social and status', [29, 30, 31, 32, 39, 33, 34, 35]]
   ];
 
-  var M, AX, P, SORTED, XSTAR, XDEF, NEAR, QUIZ, SLANG = [];
+  var M, AX, P, SORTED, XSTAR, XDEF, NEAR, QUIZ;
   var state = { x: null, answers: {}, qi: 0, friend: null, fromQuiz: false };
   var $ = function (id) { return document.getElementById(id); };
   var SVGNS = 'http://www.w3.org/2000/svg';
@@ -160,28 +160,24 @@
         f.appendChild(gg); body.appendChild(f);
       });
       body.appendChild(nextBtn('Continue', a && a.done, next));
-    } else if (q.type === 'slang') {
-      var ta = document.createElement('textarea'); ta.rows = 4; ta.placeholder = 'e.g. "no cap that place was bussin fr"';
-      ta.setAttribute('aria-label', q.prompt); ta.value = (a && a.text) || '';
-      var out = document.createElement('p'); out.className = 'qhint result';
-      var upd = function () {
-        var r = slangRate(ta.value);
-        out.textContent = r.words ? (r.hits + ' slang term' + (r.hits === 1 ? '' : 's') + ' in ' + r.words + ' words: ' + r.rate.toFixed(1) + ' per 100 words.') : 'Nothing counted yet.';
-        return r;
-      };
-      ta.addEventListener('input', upd); upd();
-      body.appendChild(ta); body.appendChild(out);
-      var row = document.createElement('div'); row.className = 'row2';
-      row.appendChild(nextBtn('Use this text', true, function () {
-        var r = upd();
-        if (!r.words) { state.answers[q.id] = { value: XDEF[26], skipped: true }; }
-        else state.answers[q.id] = { value: r.rate, text: ta.value };
-        next();
-      }));
-      var sk = document.createElement('button'); sk.type = 'button'; sk.className = 'btn'; sk.textContent = 'Skip (use median)';
-      sk.addEventListener('click', function () { state.answers[q.id] = { value: XDEF[26], skipped: true }; next(); });
-      row.appendChild(sk); body.appendChild(row);
-      setTimeout(function () { ta.focus(); }, 30);
+    } else if (q.type === 'vocab') {
+      if (!a || !a.items) { a = state.answers[q.id] = { items: TTVocab.draw(q.items), sel: [] }; }
+      a.items.forEach(function (it, j) {
+        var f = document.createElement('div'); f.className = 'mcq';
+        var t = document.createElement('div'); t.className = 'mcqq'; t.innerHTML = (j + 1) + '. <i>' + esc(it.word) + '</i>'; f.appendChild(t);
+        var gg = group(it.word); gg.classList.add('compact');
+        it.choices.forEach(function (c, i) {
+          gg.appendChild(opt(c, '', null, a.sel[j] === i, function () {
+            a.sel[j] = i;
+            var s = TTVocab.score(a.items, a.sel);
+            a.correct = s.correct; a.value = s.value;
+            a.done = a.items.every(function (_, k) { return a.sel[k] !== undefined; });
+            renderCard();
+          }));
+        });
+        f.appendChild(gg); body.appendChild(f);
+      });
+      body.appendChild(nextBtn('Continue', a.done, next));
     } else if (q.type === 'number') {
       var wrap = document.createElement('div'); wrap.className = 'row2';
       var inp = document.createElement('input'); inp.type = 'number'; inp.min = 0; inp.max = 4; inp.step = 0.01;
@@ -219,6 +215,7 @@
     if (q.type === 'fixed' && !a) { state.answers[q.id] = { value: q.options.value }; a = state.answers[q.id]; }
     if (!a) return;
     if (q.type === 'mcq' && !a.done) return;
+    if (q.type === 'vocab' && !a.done) return;
     if (q.type === 'chess' && a.win === undefined) return;
     if (state.qi < QUIZ.length - 1) { state.qi++; renderCard(); }
     else finishQuiz();
@@ -248,22 +245,6 @@
       e.preventDefault(); back();
     }
   });
-
-  // ------------------------------------------------------------ slang
-  function slangRate(text) {
-    var clean = String(text || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]+/g, ' ');
-    var words = clean.split(/\s+/).filter(Boolean);
-    if (!words.length) return { words: 0, hits: 0, rate: 0 };
-    var joined = ' ' + words.join(' ') + ' ', hits = 0;
-    SLANG.filter(function (t) { return t.indexOf(' ') >= 0; }).forEach(function (t) {
-      var re = new RegExp(' ' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' ', 'g');
-      var m = joined.match(re); if (m) { hits += m.length; joined = joined.replace(re, ' _ '); }
-    });
-    var single = {}; SLANG.forEach(function (t) { if (t.indexOf(' ') < 0) single[t] = true; });
-    joined.split(' ').forEach(function (w) { if (single[w]) hits++; });
-    var rate = Math.min(20, Math.round(1000 * hits / words.length) / 10);
-    return { words: words.length, hits: hits, rate: rate };
-  }
 
   // ------------------------------------------------------------ pitch
   function pitchWidget(q) {
@@ -613,12 +594,11 @@
   }
 
   // ------------------------------------------------------------ init
-  function init(model, slang) {
+  function init(model) {
     M = model; AX = M.axes; P = M.params; SORTED = M.population.sortedT; QUIZ = M.quiz;
     XSTAR = M.archetypes[0].x.slice();
     XDEF = AX.map(function (a) { return a.default; });
     NEAR = M.nearOptimal;
-    SLANG = (slang && slang.terms) || [];
     fillPaper();
     $('start').addEventListener('click', startQuiz);
     $('qback').addEventListener('click', back);
@@ -676,13 +656,10 @@
         showResults(false);
       }
     }
-    window.TTApp = { model: M, evaluateProfile: evaluateProfile, buildX: buildX, slangRate: slangRate, state: state, drawCard: drawCard };
+    window.TTApp = { model: M, evaluateProfile: evaluateProfile, buildX: buildX, state: state, drawCard: drawCard };
   }
 
-  Promise.all([
-    fetch('model.json').then(function (r) { return r.json(); }),
-    fetch('data/slang.json').then(function (r) { return r.json(); }).catch(function () { return null; })
-  ]).then(function (v) { init(v[0], v[1]); }).catch(function (e) {
+  fetch('model.json').then(function (r) { return r.json(); }).then(init).catch(function (e) {
     $('landing').insertAdjacentHTML('beforeend', '<p class="fine">Could not load model.json (' + esc(e.message) + '). If you opened this file directly, serve the docs/ folder over HTTP.</p>');
   });
 })();

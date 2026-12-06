@@ -387,7 +387,7 @@
     body.appendChild(w);
     setV(v, 'init');
     var skip = null;
-    if (it.skip) {
+    if (it.skip && it.skip.label) {
       skip = document.createElement('button'); skip.type = 'button'; skip.className = 'btn'; skip.textContent = it.skip.label;
       skip.onclick = function () { flow.values[it.col] = it.skip.value; step(1); };
     }
