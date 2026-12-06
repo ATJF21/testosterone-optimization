@@ -96,7 +96,7 @@ fid = fopen(fullfile(root, 'docs', 'model.json'), 'w'); fwrite(fid, txt); fclose
 f = fopen(fullfile(gd, 'results.tex'), 'w');
 m = @(name, val) fprintf(f, '\\newcommand{\\%s}{%s}\n', name, val);
 V = tt_vocab(); m('NvocabPool', sprintf('%d', numel(V.pool))); m('NvocabItems', sprintf('%d', V.n));
-m('NtripSelf', sprintf('%d', numel(R.trip.selfCols))); m('NtripPeer', sprintf('%d', numel(R.trip.peerCols))); m('NtripPlayers', sprintf('%d', numel(R.trip.players)));
+m('NtripSelf', sprintf('%d', numel(R.trip.selfCols))); m('NtripPeer', sprintf('%d', numel(R.trip.peerCols))); m('NtripPlayers', sprintf('%d', numel(R.trip.players))); m('NtripRecord', sprintf('%d', numel(R.trip.recordCols)));
 m('Tstar', sprintf('%.1f', R.Tstar));
 m('Tmed', sprintf('%.1f', median(R.Tpop)));
 m('Tpfive', sprintf('%.1f', prctile(R.Tpop, 5)));
@@ -287,12 +287,14 @@ writetable(qm, fullfile(dd, 'quiz_mapping.csv'));
 TI = R.trip.items;
 f = fopen(fullfile(gd, 'trip_table.tex'), 'w');
 trows = {};
-for role = {'self', 'peer'}
+for role = {'self', 'peer', 'record'}
     sel = TI(strcmp({TI.role}, role{1}));
     [~, o] = sort(arrayfun(@(t) t.axis + (t.col > 35)/2, sel)); sel = sel(o);
     for t = sel
         axn = sprintf('%d', t.axis); if t.col > 35, axn = sprintf('%db', t.axis); end
-        if strcmp(t.kind, 'quiz')
+        if strcmp(t.role, 'record')
+            how = 'recorded: gooner round robin, value $= 10\times$ losses';
+        elseif strcmp(t.kind, 'quiz')
             how = 'assessment item'; if any(t.col == [25 28]), how = 'tested'; end
         elseif strcmp(t.role, 'peer')
             how = sprintf('slider, %s $\\leftrightarrow$ %s', latexesc(t.left), latexesc(t.right));

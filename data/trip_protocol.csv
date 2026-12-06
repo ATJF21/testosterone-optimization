@@ -26,7 +26,6 @@ column,axis,label,role,kind,prompt,unit,lo,hi
 39,32,Side won last election,self,choice,"Did your side win the last election?","no/yes",0,1
 33,33,Pro-life-pro-choice,self,quiz,"(assessment item stance)","0 pro-life, 100 pro-choice",0,100
 34,34,Incel-volcel,self,quiz,"(assessment item volcel)","0 incel, 100 volcel",0,100
-35,35,Gooner-semen retention,self,quiz,"(assessment item retention)","0 gooner, 100 retention",0,100
 6,6,Chalant-nonchalant,peer,slider,"Is {name} chalant or nonchalant?","0 chalant, 100 nonchalant",0,100
 7,7,Chud-Chad,peer,slider,"Is {name} more chud or more Chad?","0 chud, 100 Chad",0,100
 8,8,Jester-soldier,peer,slider,"Is {name} more of a jester or a soldier?","0 jester, 100 soldier",0,100
@@ -38,3 +37,4 @@ column,axis,label,role,kind,prompt,unit,lo,hi
 13,13,Emotional vulnerability,peer,slider,"How often does {name} open up about feelings?","disclosures/month",0,20
 17,17,Driving speed,peer,slider,"How fast does {name} drive?","mph over limit",-10,30
 27,27,Vocabulary usage,peer,slider,"How fancy are the words {name} actually uses day to day?","0 plain, 100 sesquipedalian",0,100
+35,35,Gooner-semen retention,record,record,"(assessment item )","0 gooner, 100 retention",0,100

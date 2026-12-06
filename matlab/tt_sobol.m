@@ -3,7 +3,8 @@ function S = tt_sobol(A, P, N, nBoot, seed)
 %   Inputs are sampled independently from the population marginals
 %   (identity copula), as required for the Sobol-Hoeffding decomposition.
 %   First-order and total indices use the Saltelli (2010) radial design
-%   with Jansen estimators; 95% intervals by bootstrap.
+%   with the Saltelli (2010) first-order and Jansen total-order estimators;
+%   95% intervals by bootstrap.
 rng(seed, 'twister');
 XA = tt_population_indep(A, N);
 XB = tt_population_indep(A, N);
@@ -17,7 +18,7 @@ for k = 1:nAx
     cols = find(A.axis == k);
     XAB = XA; XAB(:,cols) = XB(:,cols);
     fAB = tt_model(XAB, P);
-    s1 = @(ix) (var([fA(ix); fB(ix)]) - 0.5*mean((fB(ix) - fAB(ix)).^2)) / var([fA(ix); fB(ix)]);
+    s1 = @(ix) mean((fB(ix) - mean([fA(ix); fB(ix)])).*(fAB(ix) - fA(ix))) / var([fA(ix); fB(ix)]);   % Saltelli (2010), centred
     st = @(ix) 0.5*mean((fA(ix) - fAB(ix)).^2) / var([fA(ix); fB(ix)]);
     S1(k) = s1(1:N); ST(k) = st(1:N);
     b1 = zeros(nBoot,1); b2 = zeros(nBoot,1);

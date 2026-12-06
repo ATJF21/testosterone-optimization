@@ -133,7 +133,16 @@ where $f_i$ is the response of axis $i$, $w_i$ its weight and $g_{ij}$ an intera
 \caption*{\textbf{Fig.~1d | Mind, online and status.} Axes 21--35, as in Fig.~1a. Panel 21, win rates of 70\% (solid) and 30\% (dashed); panel 23, war/history and romantasy; panel 32, own side won and lost. Panel 33 is unresolved: its weight has prior mean zero.}
 \end{figure*}
 
-Cranial size follows a skewed bell peaking above the population mean, falling off more steeply on the small-head side (Fig.~1a). Penis size follows a sigmoid that saturates at the top. Skincare peaks at two steps per day (moisturiser and SPF). Talkativeness peaks near 7,000 words per day, and emotional vulnerability near one disclosure per month (Fig.~1b). Grade point average peaks at 3.6, with a small penalty for a perfect 4.0 and a steep falloff below 2.5. Riding horses is a step function, and frugality is U-shaped, rewarding both the free spender and the Buffett-level saver (Fig.~1c).
+Cranial size follows a skewed bell peaking above the population mean, falling off more steeply on the small-head side (Fig.~1a). Penis size follows a sigmoid that saturates at the top. Skincare peaks at two steps per day (moisturiser and SPF). Talkativeness peaks near 7,000 words per day, and emotional vulnerability near one disclosure per month (Fig.~1b). Grade point average peaks at 3.6, with a small penalty for a perfect 4.0 and a steep falloff below 2.5. Riding horses is a step function, and frugality is U-shaped, rewarding both the free spender and the Buffett-level saver (Fig.~1c). Vocabulary enters twice (Fig.~1d). Vocabulary knowledge $x_{28}$ is measured, not self-rated: it is the percentage of $n=\NvocabItems$ words, drawn from a pool of \NvocabPool{} hard words (\textit{defenestration}, \textit{callipygian}, \textit{apophenia}), defined correctly in a four-option test, and its response rises and levels off. Vocabulary usage $x_{27}$, how large and unusual a vocabulary a man actually deploys day to day, is rated by a friend on a 0--100 scale from plain to sesquipedalian and is an inverted U that peaks low:
+\begin{equation}
+f_{27}(x_{27})=b(x_{27};\mu_{27},\sigma_{L},\sigma_{R}),\qquad \mu_{27}=25,
+\label{eq:vocab}
+\end{equation}
+\begin{equation}
+f_{28}(x_{28})=1-e^{-x_{28}/\ell_{28}},\qquad x_{28}=100\,c/n,
+\label{eq:vocab2}
+\end{equation}
+with $c$ the number correct, $\sigma_L=12$, $\sigma_R=30$ and $\ell_{28}=25$. The optimal man knows the words and seldom uses them.
 
 Several shapes are anchored in the literature. The chess response is conditioned on recent win rate: testosterone rises with rating in a winning player and falls with it in a losing one\cite{Mazur1992}. Voice pitch enters with a negative slope\cite{Dabbs1999,Puts2006}. Treatment of one's wife carries a small negative weight, following longitudinal evidence that partnered and parenting men have lower testosterone\cite{Gray2002,Gettler2011}. Political engagement is weighted slightly positive if one's side won the last election and strongly negative if it lost\cite{Stanton2009}. Supraphysiological testosterone does not detectably increase aggressive simulated driving\cite{Ellingrod1997}, so we treat the driving-speed optimum (9\,mph over the limit) as behavioural rather than endocrine. The gooner extreme of axis 35 carries the lowest value in the model, $\Gooner$\ngE, and the response rises towards retention with a narrow spike at 70, the day-7 abstinence peak\cite{Jiang2003}\textsuperscript{,}\symfootnote{Ref.~\citen{Jiang2003} was retracted on 10 December 2021 because its data had been published previously. We retain the spike because it is part of the pre-specified model and report how far it propagates into the solution (Robustness). It is a caution about citation integrity: a retracted finding can remain in a model after its source has been withdrawn.} (Fig.~1d).
 
@@ -147,7 +156,7 @@ Several shapes are anchored in the literature. The chess response is conditioned
 
 \section{Interactions}
 
-The axes are not independent in their effects or in their distribution (Extended Data Fig.~2). Six interactions are pre-specified: a chain pays off only when worn nonchalantly; screen time and slang usage multiply each other's penalty; trimming body hair preserves most of its bonus whereas a full shave removes it; a quiet speaker with a deep voice receives a joint bonus; grilling and cooking together earn a breadth bonus; and chain and jewellery share a quadratic drip budget. Five more were added after elicitation: skincare legitimised by high Chad, compounding disclosure at high word counts, speed tolerated only in the chiller regime, podcasts during screen time counted twice, and a ranch synergy between horses and grilling. The synthetic population is drawn with dependence through a Gaussian copula\cite{Nelsen2006}.
+The axes are not independent in their effects or in their distribution (Extended Data Fig.~2). Six interactions are pre-specified: a chain pays off only when worn nonchalantly; screen time and an elevated vocabulary multiply each other's penalty; trimming body hair preserves most of its bonus whereas a full shave removes it; a quiet speaker with a deep voice receives a joint bonus; grilling and cooking together earn a breadth bonus; and chain and jewellery share a quadratic drip budget. Five more were added after elicitation: skincare legitimised by high Chad, compounding disclosure at high word counts, speed tolerated only in the chiller regime, podcasts during screen time counted twice, and a ranch synergy between horses and grilling. The synthetic population is drawn with dependence through a Gaussian copula\cite{Nelsen2006}.
 
 \begin{figure*}[!tbp]
 \centering
@@ -259,8 +268,8 @@ Axis & Name & Form $f_i$ & Parameters & Axis & Name & Form $f_i$ & Parameters\\
 6 & Nonchalance & $b(x)$ & mu6, sL6, sR6 & 24 & Podcasts & $b(x)-q\max(x-3,0)$ & mu24, s24, q24\\
 7 & Chad & $x/100$ & -- & 25 & General knowledge & $x/100$ & --\\
 8 & Soldier & $b(x)$, symmetric & mu8, s8 & 26 & GPA & $b(x)-f[1-s(x;2.5,0.12)]$ & mu26, sL26, sR26, f26\\
-9 & Chiller & $0.2+0.8x/100-c[1-s(x;x_c,k)]$ & xc9, k9, c9 & 27 & Vernacular usage & $b(x)$ & mu27, sL27, sR27\\
-10 & Inhibition & $b(x)-p\,s(x;92,2)$ & mu10, s10, p10 & 28 & Vernacular knowledge & $1-e^{-x/\ell}$ & l28\\
+9 & Chiller & $0.2+0.8x/100-c[1-s(x;x_c,k)]$ & xc9, k9, c9 & 27 & Vocabulary usage & $b(x)$, peak at 25 of 100 & mu27, sL27, sR27\\
+10 & Inhibition & $b(x)-p\,s(x;92,2)$ & mu10, s10, p10 & 28 & Vocabulary knowledge & $1-e^{-x/\ell}$, $x$ = \% correct & l28\\
 11 & Loudness, pitch & $-x/100+(w_p/w_{11})(180-f_0)/95$ & wp11 & 29 & Being online & $-[0.4x/16+s(x;x_c,k)]$ & xc29, k29\\
 12 & Talkativeness & $b(\log_{10}x)$ & mu12, sL12, sR12 & 30 & Friends who are girls & $b(x)$ & mu30, sL30, sR30\\
 13 & Vulnerability & $b(x)$ & mu13, sL13, sR13 & 31 & Treats wife well & $-x/100$; $x\geq90$ & --\\
@@ -274,13 +283,13 @@ Axis & Name & Form $f_i$ & Parameters & Axis & Name & Form $f_i$ & Parameters\\
 \end{table*}
 
 \subsection*{Interactions}
-Interaction terms are products or bounded compositions of normalized inputs: body hair $\times$ a logistic in shaving (midpoint 75, so trimming at 50 preserves most of the bonus); chain $\times$ centred nonchalance; screen time $\times$ slang usage; quietness $\times$ low pitch; grilling $\times$ cooking; a squared hinge on chain-equivalents plus one third of jewellery pieces above a budget $b_6$; Chad $\times$ a bell in skincare at two steps; log word count $\times$ disclosures; positive speed $\times$ tweaker; podcasts $\times$ screen time; and the horse step $\times$ grilling.
+Interaction terms are products or bounded compositions of normalized inputs: body hair $\times$ a logistic in shaving (midpoint 75, so trimming at 50 preserves most of the bonus); chain $\times$ centred nonchalance; screen time $\times$ vocabulary usage, $-\gamma_3(x_{29}/16)(x_{27}/100)$; quietness $\times$ low pitch; grilling $\times$ cooking; a squared hinge on chain-equivalents plus one third of jewellery pieces above a budget $b_6$; Chad $\times$ a bell in skincare at two steps; log word count $\times$ disclosures; positive speed $\times$ tweaker; podcasts $\times$ screen time; and the horse step $\times$ grilling.
 
 \subsection*{Priors}
 Each parameter has an independent prior (Extended Data Table~1): Normal for locations, log-normal (median $m$) for positive scales and weights, Beta for quantities on $[0,1]$. Nominal values are prior medians (Beta means). The weight of axis 33 is $\mathcal{N}(0,40)$. Priors without a literature anchor were set by structured elicitation\cite{OHagan2006}.
 
 \subsection*{Synthetic population}
-We sampled 10,000 men through a Gaussian copula (\texttt{copularnd}) with 24 specified pairwise correlations (for example screen time with slang usage, 0.45; chain with jewellery, 0.55), projected to the nearest positive-definite correlation matrix. Continuous marginals are scaled Beta distributions. Riding horses is Bernoulli(0.06), genre categorical and election outcome Bernoulli(0.5), thresholded from the same copula uniforms. Percentiles are the fraction of this population with strictly lower $T$.
+We sampled 10,000 men through a Gaussian copula (\texttt{copularnd}) with 24 specified pairwise correlations (for example screen time with vocabulary usage, 0.20; chain with jewellery, 0.55), projected to the nearest positive-definite correlation matrix. Continuous marginals are scaled Beta distributions. Riding horses is Bernoulli(0.06), genre categorical and election outcome Bernoulli(0.5), thresholded from the same copula uniforms. Percentiles are the fraction of this population with strictly lower $T$.
 
 \subsection*{Optimization}
 $-T$ was minimized over 37 continuous variables with box bounds and $x_{31}\geq90$; the horse input was relaxed to $[0,1]$ through its logistic step, genre was enumerated and the election outcome replaced by $p_{\mathrm{win}}$. fmincon (SQP) used central finite-difference gradients evaluated in one vectorized call. GlobalSearch used 4,000 trial points (400 in stage one) and took \SecGS\,s; MultiStart used 300 uniform starts (\SecMS\,s); ga a population of 300 for up to 600 generations (\SecGA\,s); particleswarm a swarm of 300 (\SecPSO\,s); surrogateopt 1,500 evaluations (\SecSO\,s). Every evaluation was logged for the convergence traces. $x^*$ is the GlobalSearch solution polished by fmincon, whose bound multiplier on $x_{31}$ gives the shadow price. A bound is counted as active when $x^*_i$ lies within $10^{-4}$ of the axis range of it.
@@ -289,7 +298,7 @@ $-T$ was minimized over 37 continuous variables with box bounds and $x_{31}\geq9
 A full quadratic in standardized inputs (741 coefficients) was fitted to $T$ over the population decision vectors by minimum-norm least squares ($R^2=\RelaxRsq$), its Hessian projected onto the negative-semidefinite cone (removing \RelaxNpos{} positive-curvature directions; $R^2=\RelaxRsqC$ after refitting the linear terms), and the concave quadratic maximized over the feasible box with quadprog. Its own predicted maximum is \RelaxQ\ngE.
 
 \subsection*{Monte Carlo re-optimization and sensitivity}
-For each of 2,000 prior draws, fmincon was run from the nominal optimum and four uniform random starts, the genre set to the draw's best and the election integrated under the draw's $p_{\mathrm{win}}$ (\MCsec\,s in total). Sobol indices were computed by axis group with the Saltelli design\cite{Saltelli2010,Sobol2001} and Jansen estimators\cite{Jansen1999}, $N=2^{14}$ independent base samples (\SobolN{} evaluations) and 500 bootstrap replicates.
+For each of 2,000 prior draws, fmincon was run from the nominal optimum and four uniform random starts, the genre set to the draw's best and the election integrated under the draw's $p_{\mathrm{win}}$ (\MCsec\,s in total). Sobol indices were computed by axis group with the Saltelli design\cite{Saltelli2010,Sobol2001}, a centred Saltelli first-order estimator and the Jansen total-order estimator\cite{Jansen1999}, $N=2^{14}$ independent base samples (\SobolN{} evaluations) and 500 bootstrap replicates.
 
 \subsection*{Near-optimal ranges}
 For each axis, its input was varied over 4,001 grid points with all other inputs at $x^*$; the reported range is the contiguous interval containing $x^*_i$ on which $T\geq T(x^*)-1$\ngE.
@@ -313,6 +322,24 @@ Axis & Question & Options $\to$ value\\
 \bottomrule
 \end{tabularx}
 \end{table*}
+
+\subsection*{Data collection (Break Trip Profiles)}
+For the \NtripPlayers{} subjects of the break-trip cohort, each profile is collected in two halves on the website (\texttt{docs/trip.html}; Table~\ref{tab:trip}; \texttt{data/trip\_protocol.csv}). The \emph{self-reported} half (\NtripSelf{} inputs) covers what only the subject knows or can measure: anatomy, routines, money, reading, screen time, chess rating and win rate, politics, and the two tested items, general knowledge and vocabulary knowledge, which are scored from multiple-choice answers rather than self-rating. The \emph{peer-rated} half (\NtripPeer{} inputs) covers dispositions that observers judge better than the subject: chalance, Chad, jester--soldier, tweaker--chiller, inhibition, loudness, voice depth, talkativeness, emotional disclosure, driving speed and vocabulary usage, each a slider between two labelled poles on the axis range. One input is \emph{recorded} rather than asked: gooner--retention (axis 35) is taken from the final standings of the cohort's gooner round robin (10 games per subject), as $10\times$ losses, so a 10--0 record maps to 0 (gooner) and 0--10 to 100 (strict retention). Each subject completes his own half first. Raters are then assigned by a uniformly random derangement $\pi$ of the \NtripPlayers{} subjects (rejection sampling of uniform permutations until $\pi(i)\neq i$ for all $i$), drawn once and fixed, so each subject rates exactly one other and is rated by exactly one, and no one rates himself. The self-reported half is encrypted on the subject's device (AES-GCM, key derived from a passcode by PBKDF2) and is released only when both halves are in; the rater never sees it, and the subject is not told who rated him. The completed 39-input profile is evaluated with the same model and parameters as this paper, with axis 31 floored at 90.
+
+\begin{table}[!tbp]
+\centering
+\caption{\textbf{Break Trip data-collection protocol.} Every model input is collected exactly once, either by the subject (self) or by his randomly assigned rater (peer).}
+\label{tab:trip}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}r l l l@{}}
+\toprule
+Axis & Input & Half & Instrument\\
+\midrule
+\inputrows{generated/trip_table.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection*{Website, reproducibility and parameter hash}
 The site loads \texttt{model.json}, written by MATLAB from the parameter struct used for this paper (parameter hash \texttt{\ParamHash}). Three test profiles (Extended Data Table~4) agree between MATLAB and the website to floating-point precision. \texttt{matlab/run\_all.m} regenerates every dataset, figure, table and export with seed 20260521 (MATLAB R2024b; Global Optimization, Optimization, and Statistics and Machine Learning Toolboxes).

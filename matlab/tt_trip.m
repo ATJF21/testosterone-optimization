@@ -3,7 +3,8 @@ function T = tt_trip(xdef)
 %   Each subject's 39 inputs are split into a SELF-REPORTED half (things only
 %   the subject knows, measurable facts, and tested knowledge) and a
 %   PEER-RATED half (dispositions that observers judge better than the
-%   subject). Every column 1-39 is assigned to exactly one half. Raters are
+%   subject), plus a RECORDED input taken from an observed result (axis 35,
+%   the gooner round robin). Every column 1-39 is assigned exactly once. Raters are
 %   assigned by a uniformly random derangement of the players, so each
 %   player rates exactly one other player and is rated by exactly one.
 %
@@ -52,7 +53,12 @@ it{end+1} = S(32, 'slider', {'How many hours a week do you spend on politics?'},
 it{end+1} = C(39, {'Did your side win the last election?'}, '', {'No', 0; 'Yes', 1});
 it{end+1} = Qz(33, 'stance', 'Recorded and shown on your results. Contributes 0 ngE: the model does not converge on this axis.');
 it{end+1} = Qz(34, 'volcel', '');
-it{end+1} = Qz(35, 'retention', '');
+
+% ---------------------------------------------------------------- recorded
+% Axis 35 is taken from an observed result rather than asked: the final
+% standings of the cohort's gooner round robin (10 games each). Value =
+% 10 x losses, so 10-0 maps to 0 (gooner) and 0-10 to 100 (strict retention).
+it{end+1} = base(35, 'record', 'record', {''}, 'Recorded from the gooner round robin final standings: value = 10 x losses.', 'Gooner', 'Strict retention', 'lin', [], '', []);
 
 % ---------------------------------------------------------------- peer
 it{end+1} = P(6,  {'Is {name} chalant or nonchalant?', 'How much does {name} visibly care about things?', 'Left on read: does {name} even notice?'}, 'Fully chalant', 'Fully nonchalant', 'lin');
@@ -86,8 +92,14 @@ T = struct();
 T.items = items;
 T.selfCols = sort([items(strcmp({items.role}, 'self')).col]);
 T.peerCols = sort([items(strcmp({items.role}, 'peer')).col]);
+T.recordCols = sort([items(strcmp({items.role}, 'record')).col]);
 T.players = {'Alex Fung', 'Tyler Long', 'Adam Svoboda', 'Ahmad Herzallah', 'Aryan Bawa', ...
     'Ben Goltz', 'Jeremy Wang', 'Luca Buccilli', 'Nate Abbott', 'Pranav Akella', 'Xavier Laack'};
+% Gooner round robin, final standings (wins, losses), in player order.
+wl = [10 0; 4 6; 8 2; 5 5; 5 5; 0 10; 8 2; 2 8; 4 6; 8 2; 1 9];
+assert(all(sum(wl, 2) == 10), 'tt_trip: every player plays 10 games');
+T.records = struct('col', 35, 'source', 'Gooner round robin, final standings', 'rule', 'value = 10 x losses', ...
+    'wins', wl(:,1)', 'losses', wl(:,2)', 'values', 10 * wl(:,2)');
 end
 
 function s = base(col, role, kind, prompts, hint, left, right, scale, skip, quiz, options)

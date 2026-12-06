@@ -3,7 +3,7 @@
     "title": "Global optimization of the male testosterone landscape",
     "units": "ngE (nanogram-per-decilitre equivalents)",
     "seed": 2.0260521E+7,
-    "generated": "2026-12-06T07:58:43Z",
+    "generated": "2026-12-06T15:04:31Z",
     "matlab": "24.2.0.2923080 (R2024b) Update 6",
     "paramHash": "b3097aaefbfe",
     "cornerAxes": [
@@ -13993,17 +13993,17 @@
       },
       {
         "col": 35,
-        "role": "self",
-        "kind": "quiz",
+        "role": "record",
+        "kind": "record",
         "prompts": [
           ""
         ],
-        "hint": "",
-        "left": "",
-        "right": "",
+        "hint": "Recorded from the gooner round robin final standings: value = 10 x losses.",
+        "left": "Gooner",
+        "right": "Strict retention",
         "scale": "lin",
         "skip": [],
-        "quiz": "retention",
+        "quiz": "",
         "options": [],
         "axis": 35,
         "label": "Gooner-semen retention",
@@ -14303,7 +14303,6 @@
       32,
       33,
       34,
-      35,
       37,
       38,
       39
@@ -14321,6 +14320,7 @@
       27,
       36
     ],
+    "recordCols": 35,
     "players": [
       "Alex Fung",
       "Tyler Long",
@@ -14333,7 +14333,51 @@
       "Nate Abbott",
       "Pranav Akella",
       "Xavier Laack"
-    ]
+    ],
+    "records": {
+      "col": 35,
+      "source": "Gooner round robin, final standings",
+      "rule": "value = 10 x losses",
+      "wins": [
+        10,
+        4,
+        8,
+        5,
+        5,
+        0,
+        8,
+        2,
+        4,
+        8,
+        1
+      ],
+      "losses": [
+        0,
+        6,
+        2,
+        5,
+        5,
+        10,
+        2,
+        8,
+        6,
+        2,
+        9
+      ],
+      "values": [
+        0,
+        60,
+        20,
+        50,
+        50,
+        100,
+        20,
+        80,
+        60,
+        20,
+        90
+      ]
+    }
   },
   "nearOptimal": [
     {

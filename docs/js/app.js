@@ -54,6 +54,7 @@
       var col = Array.isArray(q.cols) ? q.cols[0] : q.cols;
       if (q.type === 'chess') { x[20] = a.value; x[36] = a.win; return; }
       if (q.type === 'mcq') { x[col - 1] = 20 * a.correct; return; }
+      if (q.type === 'vocab' && !a.done) return;
       x[col - 1] = a.value;
     });
     x[30] = Math.max(x[30], 90);
@@ -161,6 +162,7 @@
       });
       body.appendChild(nextBtn('Continue', a && a.done, next));
     } else if (q.type === 'vocab') {
+      // Fifteen words drawn from the pool once per attempt (TTVocab.draw).
       if (!a || !a.items) { a = state.answers[q.id] = { items: TTVocab.draw(q.items), sel: [] }; }
       a.items.forEach(function (it, j) {
         var f = document.createElement('div'); f.className = 'mcq';
@@ -169,15 +171,15 @@
         it.choices.forEach(function (c, i) {
           gg.appendChild(opt(c, '', null, a.sel[j] === i, function () {
             a.sel[j] = i;
-            var s = TTVocab.score(a.items, a.sel);
-            a.correct = s.correct; a.value = s.value;
-            a.done = a.items.every(function (_, k) { return a.sel[k] !== undefined; });
+            var sc = TTVocab.score(a.items, a.sel);
+            a.correct = sc.correct; a.value = sc.value;
+            a.done = a.items.every(function (_, k) { return a.sel[k] !== undefined && a.sel[k] !== null; });
             renderCard();
           }));
         });
         f.appendChild(gg); body.appendChild(f);
       });
-      body.appendChild(nextBtn('Continue', a.done, next));
+      body.appendChild(nextBtn('Continue', a && a.done, next));
     } else if (q.type === 'number') {
       var wrap = document.createElement('div'); wrap.className = 'row2';
       var inp = document.createElement('input'); inp.type = 'number'; inp.min = 0; inp.max = 4; inp.step = 0.01;
@@ -214,8 +216,7 @@
     var q = QUIZ[state.qi], a = state.answers[q.id];
     if (q.type === 'fixed' && !a) { state.answers[q.id] = { value: q.options.value }; a = state.answers[q.id]; }
     if (!a) return;
-    if (q.type === 'mcq' && !a.done) return;
-    if (q.type === 'vocab' && !a.done) return;
+    if ((q.type === 'mcq' || q.type === 'vocab') && !a.done) return;
     if (q.type === 'chess' && a.win === undefined) return;
     if (state.qi < QUIZ.length - 1) { state.qi++; renderCard(); }
     else finishQuiz();

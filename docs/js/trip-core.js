@@ -63,10 +63,11 @@
   }
 
   // ---------------------------------------------------------- profile
-  // xdef: 39 defaults; selfVals/peerVals: {col: value}. Axis 31 floored at 90.
-  function buildX(xdef, selfVals, peerVals) {
+  // xdef: 39 defaults; selfVals/peerVals/recVals: {col: value}, applied in that
+  // order (recorded inputs win). Axis 31 floored at 90.
+  function buildX(xdef, selfVals, peerVals, recVals) {
     var x = xdef.slice();
-    [selfVals || {}, peerVals || {}].forEach(function (o) {
+    [selfVals || {}, peerVals || {}, recVals || {}].forEach(function (o) {
       Object.keys(o).forEach(function (c) { var v = Number(o[c]); if (isFinite(v)) x[Number(c) - 1] = v; });
     });
     x[30] = Math.max(x[30], 90);

@@ -36,9 +36,11 @@
     if (col === 17) return (v >= 0 ? '+' : '') + num(v, 0) + ' mph vs the limit';
     if (col === 36) return num(v, 0) + ' Hz';
     if (col === 26) return num(v, 2) + ' GPA';
-    var u = a.unit, d = TTTrip.decimals(a.step);
+    var u = a.unit.replace(/\s*\(.*\)/, ''), d = TTTrip.decimals(a.step);
     if (/^0 |^0-100$|score, 0-100/.test(u)) return num(v, d) + ' / 100';
     if (/%/.test(u)) return num(v, d) + '%';
+    if (u === 'count') u = 'friends';
+    if (u === 'pieces' && v === 1) u = 'piece';
     return num(v, d) + ' ' + u;
   }
 
@@ -98,10 +100,17 @@
   }
 
   // ------------------------------------------------------------ scoring
+  // Recorded inputs (axis 35 from the round robin), {col: value} for player i.
+  function recordsFor(i) {
+    var r = M.trip.records, out = {};
+    (Array.isArray(r) ? r : [r]).forEach(function (z) { if (z && z.values) out[z.col] = z.values[i]; });
+    return out;
+  }
+  function chip(c) { var r = ROLE[c]; return '<span class="tp-k ' + r + '">' + (r === 'peer' ? 'P' : r === 'record' ? 'R' : 'S') + '</span>'; }
   function profileOf(s) {
     var sr = recs.self[s], pr = recs.peer[s];
     if (TTTrip.status(sr, pr) !== 'complete') return null;
-    var x = TTTrip.buildX(XDEF, sr.revealed.values, pr.values);
+    var x = TTTrip.buildX(XDEF, sr.revealed.values, pr.values, recordsFor(PLAYERS.map(slug).indexOf(s)));
     var e = TTModel.evaluate(x, P);
     var m = TTModel.match(x, M.archetypes, AX, M.archetypeMatch);
     return { x: x, T: e.T, pct: TTModel.percentile(e.T, M.population.sortedT), arch: M.archetypes[m.index].name };
@@ -468,7 +477,7 @@
     $('proBoosts').innerHTML = rows.slice(0, 6).map(function (z) {
       var c = z.a, ax = AX[c - 1];
       var extra = c === 11 ? '; voice ' + fmt(36, r.x[35]) + ' → ' + fmt(36, XSTAR[35]) : c === 21 ? '; win rate ' + fmt(37, r.x[36]) + ' → ' + fmt(37, XSTAR[36]) : '';
-      return '<li><span class="tp-k ' + ROLE[c] + '">' + (ROLE[c] === 'peer' ? 'P' : 'S') + '</span><div><b>' + esc(ax.label) + '</b>: ' +
+      return '<li>' + chip(c) + '<div><b>' + esc(ax.label) + '</b>: ' +
         esc(fmt(c, r.x[c - 1])) + ' → ' + esc(fmt(c, XSTAR[c - 1])) + esc(extra) + '</div><span class="tp-gain">+' + z.v.toFixed(1) + ' ngE</span></li>';
     }).join('') || '<li>Nothing left to gain. He is at the optimum.</li>';
     // curves
@@ -496,7 +505,7 @@
     if (c !== 33) { var uo = uOf(XSTAR[c - 1]); svg += '<line class="opt" x1="' + px(uo) + '" x2="' + px(uo) + '" y1="2" y2="' + (H - 2) + '"/>'; }
     svg += '<circle class="me" cx="' + px(um).toFixed(1) + '" cy="' + py(Tme).toFixed(1) + '" r="4"/></svg>';
     var note = c === 31 ? 'Floor 90. Never traded.' : c === 33 ? 'No optimum. 0 ngE.' : '';
-    cell.innerHTML = '<div class="tp-ch"><span class="tp-k ' + ROLE[c] + '">' + (ROLE[c] === 'peer' ? 'P' : 'S') + '</span>' + ax.axis + '. ' + esc(ax.label) + '</div>' + svg +
+    cell.innerHTML = '<div class="tp-ch">' + chip(c) + ax.axis + '. ' + esc(ax.label) + '</div>' + svg +
       '<div class="tp-cv">' + esc(fmt(c, x[c - 1])) + (note ? ' · ' + note : '') + '</div>';
     return cell;
   }
