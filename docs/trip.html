@@ -58,7 +58,7 @@
   <!-- Who are you -->
   <section id="pick" hidden>
     <h1 class="tp-title">Who are you?</h1>
-    <p class="qhint">Pick your face. The first time, you set a passcode. It encrypts your self-reported answers on this device, so nobody can read them until your profile is complete.</p>
+    <p class="qhint">Pick your face. The first time, you set a passcode. It encrypts your answers on this device. The board only ever shows your score, percentile and archetype; everything else stays visible to you alone.</p>
     <div class="tp-faces" id="faces"></div>
     <button class="btn" type="button" data-go="board">Back to the board</button>
   </section>
@@ -146,15 +146,22 @@
         <div id="proArch" class="tp-arch"></div>
       </div>
     </div>
+    <p class="tp-note" id="proNote"></p>
+    <div id="proPrivate" hidden>
+    <h2 class="tp-h">What your rater put in, and the recorded result</h2>
+    <ul class="tp-inputs" id="proPeer"></ul>
+    <h2 class="tp-h">What you reported</h2>
+    <ul class="tp-inputs" id="proSelf"></ul>
     <h2 class="tp-h">What would raise it the most</h2>
     <ol class="tp-boosts" id="proBoosts"></ol>
-    <h2 class="tp-h">Where he sits on each curve</h2>
-    <p class="qhint">Each panel sweeps one axis with everything else held at his values. Dot: him. Tick: <i>Homo testosteronicus optimus</i>. <span class="tp-k self">S</span> self-reported, <span class="tp-k peer">P</span> peer-rated, <span class="tp-k record">R</span> recorded (gooner round robin).</p>
+    <h2 class="tp-h">Where you sit on each curve</h2>
+    <p class="qhint">Each panel sweeps one axis with everything else held at your values. Dot: you. Tick: <i>Homo testosteronicus optimus</i>. <span class="tp-k self">S</span> self-reported, <span class="tp-k peer">P</span> peer-rated, <span class="tp-k record">R</span> recorded (gooner round robin).</p>
     <div class="tp-curves" id="proCurves"></div>
+    </div>
   </section>
 </main>
 
-<footer class="foot"><div class="wrap narrow fine">Break Trip Profiles runs on the same <code>model.json</code> as the paper. Responses are stored in a shared store; self-reported halves are encrypted on the device until the profile is complete. <a href="https://github.com/ATJF21/testosterone-optimization">Code</a>.</div></footer>
+<footer class="foot"><div class="wrap narrow fine">Break Trip Profiles runs on the same <code>model.json</code> as the paper. Responses are stored in a shared store; answers and peer ratings are encrypted on the device and readable only by the person they describe. The board shows only each score, percentile and archetype. <a href="https://github.com/ATJF21/testosterone-optimization">Code</a>.</div></footer>
 
 <script src="js/model.js"></script>
 <script src="js/vocab.js"></script>

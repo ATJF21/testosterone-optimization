@@ -77,7 +77,7 @@
       meta = m;
       return Promise.all(PLAYERS.map(function (n) {
         var s = slug(n), cur = recs.self[s];
-        if (cur && cur.revealed && recs.peer[s] && recs.peer[s].done) return null;   // complete profiles are final
+        if (TTTrip.status(cur, recs.peer[s]) === 'complete') return null;   // complete profiles are final
         return Promise.all([store.get(selfKey(s)), store.get(peerKey(s))]).then(function (v) { recs.self[s] = v[0]; recs.peer[s] = v[1]; });
       }));
     }).then(function () {
@@ -87,16 +87,26 @@
     });
   }
 
-  // When both halves are in, the subject's own device decrypts the self half
-  // and publishes it. Until then nobody else can read it.
+  // When both halves are in, the subject's own device decrypts them, scores
+  // the profile and publishes only the headline: T, percentile, archetype.
+  // The answers themselves never leave the encrypted boxes.
   function autoReveal() {
-    if (!me) return Promise.resolve(false);
+    if (!me || !me.priv) return Promise.resolve(false);
     var s = recs.self[me.slug], p = recs.peer[me.slug];
     if (TTTrip.status(s, p) !== 'reveal') return Promise.resolve(false);
-    return TTTrip.open(me.key, s.box).then(function (d) {
-      s.revealed = { values: d.values, at: new Date().toISOString() };
+    return myProfile().then(function (r) {
+      s.result = { T: r.T, pct: r.pct, arch: r.arch, peerAt: p.updated, at: new Date().toISOString() };
       return store.put(selfKey(me.slug), s);
     }).then(function () { return true; });
+  }
+  // The signed-in player's full profile: both halves decrypted on this device.
+  function myProfile() {
+    var s = recs.self[me.slug], p = recs.peer[me.slug];
+    return Promise.all([TTTrip.open(me.key, s.box), TTTrip.openFrom(me.priv, p.box)]).then(function (d) {
+      var x = TTTrip.buildX(XDEF, d[0].values, d[1].values, recordsFor(me.i));
+      var e = TTModel.evaluate(x, P), m = TTModel.match(x, M.archetypes, AX, M.archetypeMatch);
+      return { x: x, self: d[0].values, peer: d[1].values, T: e.T, pct: TTModel.percentile(e.T, M.population.sortedT), arch: M.archetypes[m.index].name };
+    });
   }
 
   // ------------------------------------------------------------ scoring
@@ -107,13 +117,13 @@
     return out;
   }
   function chip(c) { var r = ROLE[c]; return '<span class="tp-k ' + r + '">' + (r === 'peer' ? 'P' : r === 'record' ? 'R' : 'S') + '</span>'; }
+  // Public headline only. Anything malformed is treated as not complete.
   function profileOf(s) {
     var sr = recs.self[s], pr = recs.peer[s];
     if (TTTrip.status(sr, pr) !== 'complete') return null;
-    var x = TTTrip.buildX(XDEF, sr.revealed.values, pr.values, recordsFor(PLAYERS.map(slug).indexOf(s)));
-    var e = TTModel.evaluate(x, P);
-    var m = TTModel.match(x, M.archetypes, AX, M.archetypeMatch);
-    return { x: x, T: e.T, pct: TTModel.percentile(e.T, M.population.sortedT), arch: M.archetypes[m.index].name };
+    var r = sr.result, T = Number(r.T), pct = Number(r.pct);
+    if (!isFinite(T) || !isFinite(pct) || typeof r.arch !== 'string') return null;
+    return { T: T, pct: Math.min(100, Math.max(0, pct)), arch: r.arch };
   }
   function completed() {
     var out = [];
@@ -170,7 +180,7 @@
     var n = PLAYERS[i], s = slug(n), rec = recs.self[s], claimed = rec && rec.verifier;
     $('passFace').src = face(n);
     $('passTitle').textContent = claimed ? 'Welcome back, ' + first(n) + '.' : 'Hi, ' + first(n) + '. Set a passcode.';
-    $('passHint').textContent = claimed ? 'Enter your passcode.' : 'At least 6 characters. It encrypts your self-reported half on your device and lets you sign in on another phone. There is no reset, so pick one you will remember.';
+    $('passHint').textContent = claimed ? 'Enter your passcode.' : 'At least 6 characters. It encrypts your answers, and the ratings your friend gives you, so that only you can read them. It also lets you sign in on another phone. There is no reset, so pick one you will remember.';
     $('pass1').value = ''; $('pass2').value = ''; $('passMsg').textContent = '';
     $('pass2').hidden = !!claimed;
     $('passForm').onsubmit = function (e) {
@@ -179,7 +189,7 @@
       if (p1.length < 6) { $('passMsg').textContent = 'At least 6 characters.'; return; }
       if (!claimed && p1 !== p2) { $('passMsg').textContent = 'The two do not match.'; return; }
       $('passGo').disabled = true; $('passMsg').textContent = claimed ? 'Checking…' : 'Setting up…';
-      signIn(i, p1, !claimed).then(function (ok) {
+      signIn(i, p1, !claimed).then(function (ok) { return ok ? autoReveal().then(function () { return ok; }) : ok; }).then(function (ok) {
         $('passGo').disabled = false;
         if (!ok) { $('passMsg').textContent = 'That is not the passcode for ' + first(n) + '.'; return; }
         goHome();
@@ -195,13 +205,24 @@
       var saltHex = create ? TTTrip.randHex(16) : rec.salt;
       return TTTrip.derive(pass, NS + '|' + s + '|' + saltHex).then(function (d) {
         if (!create && d.verifier !== rec.verifier) return false;
-        me = { i: i, slug: s, key: d.key };
-        lsSet(NS + ':me', String(i)); lsSet(NS + ':pass', pass);
-        if (!create) { recs.self[s] = rec; return true; }
-        var nr = { v: 1, name: PLAYERS[i], salt: saltHex, verifier: d.verifier, done: false, box: null, revealed: null, updated: new Date().toISOString() };
-        recs.self[s] = nr;
-        return store.put(selfKey(s), nr).then(function () { return true; });
+        if (create) rec = { v: 2, name: PLAYERS[i], salt: saltHex, verifier: d.verifier, done: false, box: null, result: null, updated: new Date().toISOString() };
+        recs.self[s] = rec;
+        return unlock(i, s, rec, d.key).then(function () {
+          lsSet(NS + ':me', String(i)); lsSet(NS + ':pass', pass);
+          return true;
+        });
       });
+    });
+  }
+  // Opens (or, the first time, creates and publishes) the player's key pair.
+  function unlock(i, s, rec, key) {
+    if (rec.pub && rec.privBox) {
+      return TTTrip.openPrivate(key, rec.privBox).then(function (priv) { me = { i: i, slug: s, key: key, priv: priv }; });
+    }
+    return TTTrip.newKeyPair(key).then(function (kp) {
+      rec.pub = kp.pub; rec.privBox = kp.privBox;
+      me = { i: i, slug: s, key: key, priv: kp.priv };
+      return store.put(selfKey(s), rec);
     });
   }
   function signOut(silent) {
@@ -214,8 +235,9 @@
     var s = slug(PLAYERS[+i] || ''), rec = recs.self[s];
     if (!rec || !rec.verifier) { signOut(true); return Promise.resolve(); }
     return TTTrip.derive(p, NS + '|' + s + '|' + rec.salt).then(function (d) {
-      if (d.verifier === rec.verifier) me = { i: +i, slug: s, key: d.key }; else signOut(true);
-    });
+      if (d.verifier !== rec.verifier) return signOut(true);
+      return unlock(+i, s, rec, d.key);
+    }).catch(function () { signOut(true); });
   }
 
   // ------------------------------------------------------------ home
@@ -231,18 +253,20 @@
     // step 1
     var s1 = $('step1go');
     $('step1').className = 'tp-step' + (sr && sr.done ? ' done' : ' active');
-    if (sr && sr.revealed) { $('step1txt').textContent = 'Submitted and unlocked.'; s1.hidden = true; }
-    else if (sr && sr.done) { $('step1txt').textContent = 'Submitted. Encrypted until your profile is complete. You can still change answers.'; s1.hidden = false; s1.textContent = 'Review my answers'; s1.className = 'btn'; }
-    else { $('step1txt').textContent = SELF.length + ' questions about you: measurements, habits, a trivia round and a vocabulary test. Only you see the answers until your profile is complete.'; s1.hidden = false; s1.textContent = sr && sr.box ? 'Continue' : 'Start'; s1.className = 'btn primary'; }
+    if (st === 'complete') { $('step1txt').textContent = 'Submitted. Your answers stay encrypted; the board shows only your score, percentile and archetype.'; s1.hidden = true; }
+    else if (sr && sr.done) { $('step1txt').textContent = 'Submitted and encrypted. Only you can read it. You can still change answers.'; s1.hidden = false; s1.textContent = 'Review my answers'; s1.className = 'btn'; }
+    else { $('step1txt').textContent = SELF.length + ' questions about you: measurements, habits, a trivia round and a vocabulary test. Only you ever see the answers; the board shows only your score, percentile and archetype.'; s1.hidden = false; s1.textContent = sr && sr.box ? 'Continue' : 'Start'; s1.className = 'btn primary'; }
     s1.onclick = function () { startSelf(); };
     // step 2
     var s2 = $('step2go'), ti = assignOf(me.i), tn = PLAYERS[ti], tp = recs.peer[slug(tn)], tsr = recs.self[slug(tn)];
-    var tdone = tp && tp.done, tlocked = tsr && tsr.revealed && tdone;
+    var tdone = tp && tp.done, tlocked = TTTrip.status(tsr, tp) === 'complete';
     $('step2').className = 'tp-step' + (!(sr && sr.done) ? ' locked' : tdone ? ' done' : ' active');
-    if (!(sr && sr.done)) { $('step2txt').textContent = 'Finish your half first. Then you get one friend to rate.'; s2.textContent = 'Locked'; s2.disabled = true; s2.className = 'btn'; }
-    else if (tlocked) { $('step2txt').textContent = 'You rated ' + first(tn) + '. His profile is complete.'; s2.textContent = 'See ' + first(tn) + '\'s profile'; s2.disabled = false; s2.className = 'btn'; s2.onclick = function () { showProfile(ti); }; }
-    else if (tdone) { $('step2txt').textContent = 'You rated ' + first(tn) + '. Filed.'; s2.textContent = 'Change my ratings'; s2.disabled = false; s2.className = 'btn'; s2.onclick = function () { startPeer(ti, false); }; }
-    else { $('step2txt').textContent = 'One of the other ten has been assigned to you. You will rate his vibes: ' + PEER.length + ' quick sliders. He will not be told it was you.'; s2.textContent = (tp && tp.values && Object.keys(tp.values).length) ? 'Keep rating' : 'Reveal my subject'; s2.disabled = false; s2.className = 'btn primary'; s2.onclick = function () { startPeer(ti, true); }; }
+    s2.hidden = false; s2.disabled = false; s2.className = 'btn';
+    if (!(sr && sr.done)) { $('step2txt').textContent = 'Finish your half first. Then you get one friend to rate.'; s2.textContent = 'Locked'; s2.disabled = true; }
+    else if (tlocked) { $('step2txt').textContent = 'You rated ' + first(tn) + '. His profile is complete; the details are his alone.'; s2.hidden = true; }
+    else if (tdone) { $('step2txt').textContent = 'You rated ' + first(tn) + '. Filed, encrypted so only he can read it.'; s2.textContent = 'Change my ratings'; s2.onclick = function () { startPeer(ti, false); }; }
+    else if (!(tsr && tsr.pub)) { $('step2txt').textContent = 'Your subject has been drawn, but he has not set a passcode yet. Ratings are encrypted to his key, so you can start once he has signed in.'; s2.textContent = 'Waiting on him'; s2.disabled = true; }
+    else { $('step2txt').textContent = 'One of the other ten has been assigned to you. You will rate his vibes: ' + PEER.length + ' quick sliders. Only he sees the ratings, and he will not be told it was you.'; s2.textContent = (tp && tp.mine) ? 'Keep rating' : 'Reveal my subject'; s2.className = 'btn primary'; s2.onclick = function () { startPeer(ti, true); }; }
     // step 3
     $('step3').className = 'tp-step' + (st === 'complete' ? ' done' : '');
     $('step3txt').textContent = {
@@ -266,14 +290,18 @@
       show('flow'); renderFlow();
     });
   }
+  // The rater's draft is kept in the peer record as a second box sealed
+  // under the rater's own key, so he can come back and change it.
   function startPeer(ti, intro) {
     var tn = PLAYERS[ti], pr = recs.peer[slug(tn)] || {};
-    flow = { mode: 'peer', items: PEER, i: 0, values: Object.assign({}, pr.values || {}), extra: {}, ti: ti, intro: intro };
-    $('subjFace').src = face(tn); $('subjName').textContent = tn;
-    $('subject').hidden = false;
-    var pol = $('polaroid');
-    pol.classList.remove('enter'); void pol.offsetWidth; pol.classList.add('enter');
-    show('flow'); renderFlow();
+    (pr.mine ? TTTrip.open(me.key, pr.mine) : Promise.resolve({ values: {} })).catch(function () { return { values: {} }; }).then(function (d) {
+      flow = { mode: 'peer', items: PEER, i: 0, values: d.values || {}, extra: {}, ti: ti, intro: intro };
+      $('subjFace').src = face(tn); $('subjName').textContent = tn;
+      $('subject').hidden = false;
+      var pol = $('polaroid');
+      pol.classList.remove('enter'); void pol.offsetWidth; pol.classList.add('enter');
+      show('flow'); renderFlow();
+    });
   }
   // Writes are queued so that a fast tapper never lands an older write last.
   var saveQ = Promise.resolve();
@@ -292,10 +320,14 @@
         return store.put(selfKey(me.slug), rec);
       });
     }
-    var ts = slug(PLAYERS[flow.ti]), prev = recs.peer[ts] || {};
-    var pr = { v: 1, values: flow.values, done: !!(done || prev.done), updated: new Date().toISOString() };
-    recs.peer[ts] = pr;
-    return store.put(peerKey(ts), pr);
+    var ts = slug(PLAYERS[flow.ti]), prev = recs.peer[ts] || {}, pub = recs.self[ts] && recs.self[ts].pub;
+    if (!pub) return Promise.reject(new Error(first(PLAYERS[flow.ti]) + ' has no key yet'));
+    var body = { values: flow.values };
+    return Promise.all([TTTrip.sealTo(pub, body), TTTrip.seal(me.key, body)]).then(function (b) {
+      var pr = { v: 2, box: b[0], mine: b[1], done: !!(done || prev.done), updated: new Date().toISOString() };
+      recs.peer[ts] = pr;
+      return store.put(peerKey(ts), pr);
+    });
   }
   function step(d) {
     var last = flow.i === flow.items.length - 1;
@@ -460,16 +492,39 @@
   }
 
   // ------------------------------------------------------------ profile
+  // Everyone sees the headline. The owner, and only the owner, also gets his
+  // inputs (including what his rater entered), the largest gains and the
+  // curves, decrypted on his device.
   function showProfile(i) {
-    var n = PLAYERS[i], r = profileOf(slug(n));
-    if (!r) { renderBoard(); show('board'); return; }
+    var n = PLAYERS[i], pub = profileOf(slug(n));
+    if (!pub) { renderBoard(); show('board'); return; }
     var done = completed(), rank = done.findIndex(function (z) { return z.i === i; }) + 1;
     $('proFace').src = face(n); $('proName').textContent = n;
     $('proPol').style.setProperty('--tilt', tilt(n) + 'deg');
     $('proRank').textContent = 'Rank ' + rank + ' of ' + done.length + ' complete';
-    $('proT').textContent = r.T.toFixed(1);
-    $('proPct').textContent = 'Above ' + r.pct.toFixed(1) + '% of the 10,000-man synthetic population · optimum ' + M.summary.Tstar.toFixed(1) + ' ngE';
-    $('proArch').innerHTML = 'Nearest archetype: <b>' + esc(r.arch) + '</b>';
+    $('proT').textContent = pub.T.toFixed(1);
+    $('proPct').textContent = 'Above ' + pub.pct.toFixed(1) + '% of the 10,000-man synthetic population · optimum ' + M.summary.Tstar.toFixed(1) + ' ngE';
+    $('proArch').innerHTML = 'Nearest archetype: <b>' + esc(pub.arch) + '</b>';
+    var mine = me && me.i === i && me.priv;
+    $('proPrivate').hidden = true;
+    $('proNote').hidden = false;
+    $('proNote').textContent = mine ? 'Decrypting your answers…' : 'Score, percentile and archetype are public. ' + first(n) + '\'s answers, his ratings and the breakdown are encrypted and visible only to him.';
+    show('profile');
+    if (!mine) return;
+    myProfile().then(function (r) { renderPrivate(r); }).catch(function (e) { $('proNote').textContent = 'Could not decrypt your answers (' + (e && e.message || e) + ').'; });
+  }
+  function renderPrivate(r) {
+    if (view !== 'profile') return;
+    $('proNote').textContent = 'Only you can see this section. It is decrypted on this device and never published.';
+    var list = function (role, vals) {
+      return ITEMS.filter(function (t) { return t.role === role; }).map(function (t) {
+        var v = vals && vals[t.col] !== undefined ? vals[t.col] : r.x[t.col - 1];
+        return '<li>' + chip(t.col) + '<span>' + esc(t.label) + '</span><b>' + esc(fmt(t.col, Number(v))) + '</b></li>';
+      }).join('');
+    };
+    $('proPeer').innerHTML = list('peer', r.peer) + list('record', null);
+    $('proSelf').innerHTML = list('self', r.self);
+    $('proPrivate').hidden = false;
     // largest gains
     var g = TTModel.gaps(r.x, XSTAR, P, AX), rows = [];
     g.forEach(function (v, k) { var a = k + 1; if (v === null || a === 31 || a === 33 || v <= 0.05) return; rows.push({ a: a, v: v }); });
@@ -479,11 +534,10 @@
       var extra = c === 11 ? '; voice ' + fmt(36, r.x[35]) + ' → ' + fmt(36, XSTAR[35]) : c === 21 ? '; win rate ' + fmt(37, r.x[36]) + ' → ' + fmt(37, XSTAR[36]) : '';
       return '<li>' + chip(c) + '<div><b>' + esc(ax.label) + '</b>: ' +
         esc(fmt(c, r.x[c - 1])) + ' → ' + esc(fmt(c, XSTAR[c - 1])) + esc(extra) + '</div><span class="tp-gain">+' + z.v.toFixed(1) + ' ngE</span></li>';
-    }).join('') || '<li>Nothing left to gain. He is at the optimum.</li>';
+    }).join('') || '<li>Nothing left to gain. You are at the optimum.</li>';
     // curves
     var wrap = $('proCurves'); wrap.innerHTML = '';
     for (var k = 1; k <= 35; k++) wrap.appendChild(curve(k, r.x));
-    show('profile');
   }
 
   function curve(c, x) {

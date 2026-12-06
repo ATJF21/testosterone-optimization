@@ -15,7 +15,7 @@ const vm = require('vm');
 const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const sandbox = { globalThis: {}, Math, btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
-  atob: (s) => Buffer.from(s, 'base64').toString('binary'), Uint8Array, TextEncoder, TextDecoder };
+  atob: (s) => Buffer.from(s, 'base64').toString('binary'), Uint8Array, TextEncoder, TextDecoder, crypto: globalThis.crypto };
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(read('docs/js/model.js'), sandbox);
@@ -148,7 +148,8 @@ TR.items.forEach((t) => {
   if (t.skip && t.skip.label) ok(inBounds(t.col, t.skip.value), 'trip col ' + t.col + ': skip value out of bounds');
 });
 ok(Trip.status(null, null) === 'self' && Trip.status({ done: true }, null) === 'peer' && Trip.status({ done: true }, { done: true }) === 'reveal' &&
-   Trip.status({ done: true, revealed: { values: {} } }, { done: true }) === 'complete', 'trip: status logic');
+   Trip.status({ done: true, result: { T: 1, peerAt: "t1" } }, { done: true, updated: "t1" }) === 'complete' &&
+   Trip.status({ done: true, result: { T: 1, peerAt: "t0" } }, { done: true, updated: "t1" }) === 'reveal', 'trip: status logic (a result counts only for the peer half it was scored on)');
 ok(Trip.prompt(TR.items.find((t) => t.col === 6), 'Adam', 'adam-svoboda').indexOf('Adam') >= 0, 'trip: first name not substituted');
 ok(Math.abs(TT.evaluate(Trip.buildX(AX.map((a) => a.default), {}, {}), M.params).T - parseFloat(profiles[0].T)) < 1e-9, 'trip: an empty profile must equal the median test profile');
 let seed2 = 11; const rnd2 = () => { seed2 = (seed2 * 48271) % 2147483647; return seed2 / 2147483647; };
@@ -168,5 +169,30 @@ RC.forEach((r) => {
 ok(RC[0].values[TR.players.indexOf('Alex Fung')] === 0 && RC[0].values[TR.players.indexOf('Ben Goltz')] === 100, 'round robin: 10-0 maps to 0, 0-10 to 100');
 console.log('ok  Break Trip sliders in bounds, status logic, every rater-subject pair near uniform');
 
-console.log(failures ? '\n' + failures + ' of ' + checks + ' checks failed' : '\nall ' + checks + ' checks passed');
-process.exit(failures ? 1 : 0);
+
+
+// 6. Break Trip privacy: the peer half is readable only with the subject's
+//    private key, which only his passcode unlocks; the rater's own copy only
+//    with the rater's passcode. Needs WebCrypto (Node 19+); skipped otherwise.
+async function privacy() {
+  if (!(globalThis.crypto && globalThis.crypto.subtle)) { console.log('skip Break Trip encryption (no WebCrypto here)'); return; }
+  const subj = await Trip.derive('subject-pass', 'ns|subj|00'), rater = await Trip.derive('rater-pass', 'ns|rater|00');
+  const other = await Trip.derive('other-pass', 'ns|other|00'), wrong = await Trip.derive('wrong-pass', 'ns|subj|00');
+  const kp = await Trip.newKeyPair(subj.key), kq = await Trip.newKeyPair(other.key);
+  const body = { values: { 6: 37, 12: 4200 } };
+  const box = await Trip.sealTo(kp.pub, body), mine = await Trip.seal(rater.key, body);
+  const raw = JSON.stringify({ box, mine, pub: kp.pub, privBox: kp.privBox });
+  ok(raw.indexOf('4200') < 0 && raw.indexOf('values') < 0, 'privacy: stored records must hold no plaintext');
+  const priv = await Trip.openPrivate(subj.key, kp.privBox);
+  ok(JSON.stringify(await Trip.openFrom(priv, box)) === JSON.stringify(body), 'privacy: subject decrypts his peer half');
+  ok(JSON.stringify(await Trip.open(rater.key, mine)) === JSON.stringify(body), 'privacy: rater reopens his own draft');
+  const refused = (p) => p.then(() => false, () => true);
+  ok(await refused(Trip.openPrivate(wrong.key, kp.privBox)), 'privacy: wrong passcode must not unlock the private key');
+  ok(await refused(Trip.openFrom(kq.priv, box)), 'privacy: another player\'s key must not open the peer half');
+  ok(await refused(Trip.open(subj.key, mine)), 'privacy: subject must not open the rater\'s draft');
+  console.log('ok  Break Trip encryption: peer half for the subject only, no plaintext in the store');
+}
+privacy().catch((e) => { failures++; console.error('FAIL privacy: ' + (e && e.message || e)); }).then(() => {
+  console.log(failures ? '\n' + failures + ' of ' + checks + ' checks failed' : '\nall ' + checks + ' checks passed');
+  process.exit(failures ? 1 : 0);
+});

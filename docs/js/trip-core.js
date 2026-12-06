@@ -2,7 +2,8 @@
 //   - rater assignment as a uniformly random derangement
 //   - slider <-> real-unit mapping, snapped to each axis step
 //   - building the 39-input profile from the self and peer halves
-//   - passcode-derived encryption of the self-reported half (WebCrypto)
+//   - passcode-derived encryption of the self half; peer half encrypted
+//     to the subject's public key (WebCrypto)
 //   - the shared store (textdb.dev; one writer per record)
 (function (global) {
   'use strict';
@@ -73,10 +74,12 @@
     x[30] = Math.max(x[30], 90);
     return x;
   }
+  // Complete once the subject's own device has scored both halves and
+  // published the result for exactly this version of the peer half.
   function status(self, peer) {
     if (!self || !self.done) return 'self';
     if (!peer || !peer.done) return 'peer';
-    if (!self.revealed) return 'reveal';
+    if (!self.result || self.result.peerAt !== peer.updated) return 'reveal';
     return 'complete';
   }
 
@@ -108,6 +111,34 @@
   }
   function open(key, box) {
     return subtle.decrypt({ name: 'AES-GCM', iv: unhex(box.iv) }, key, unb64(box.ct)).then(function (pt) { return JSON.parse(td.decode(pt)); });
+  }
+  // Each player also has an RSA-OAEP key pair. The public half is published
+  // with the self record; the private half is sealed under the passcode key.
+  // Raters encrypt the peer half to the subject's public key, so only the
+  // subject can read what was entered for him.
+  var RSA = { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };
+  function newKeyPair(key) {
+    return subtle.generateKey(RSA, true, ['encrypt', 'decrypt']).then(function (kp) {
+      return Promise.all([subtle.exportKey('spki', kp.publicKey), subtle.exportKey('pkcs8', kp.privateKey)]).then(function (e) {
+        return seal(key, { pkcs8: b64(e[1]) }).then(function (privBox) { return { pub: b64(e[0]), privBox: privBox, priv: kp.privateKey }; });
+      });
+    });
+  }
+  function openPrivate(key, privBox) {
+    return open(key, privBox).then(function (d) { return subtle.importKey('pkcs8', unb64(d.pkcs8), RSA, false, ['decrypt']); });
+  }
+  function sealTo(pub, obj) {
+    return Promise.all([
+      subtle.importKey('spki', unb64(pub), RSA, false, ['encrypt']),
+      subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])
+    ]).then(function (k) {
+      return Promise.all([seal(k[1], obj), subtle.exportKey('raw', k[1]).then(function (raw) { return subtle.encrypt({ name: 'RSA-OAEP' }, k[0], raw); })]);
+    }).then(function (r) { return { k: b64(r[1]), iv: r[0].iv, ct: r[0].ct }; });
+  }
+  function openFrom(priv, box) {
+    return subtle.decrypt({ name: 'RSA-OAEP' }, priv, unb64(box.k)).then(function (raw) {
+      return subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    }).then(function (k) { return open(k, box); });
   }
 
   // ---------------------------------------------------------- store
@@ -146,6 +177,7 @@
     SMAX: SMAX, snap: snap, toValue: toValue, toSlider: toSlider, decimals: decimals,
     prompt: prompt, hash: hash, buildX: buildX, status: status,
     derive: derive, seal: seal, open: open, randHex: randHex,
+    newKeyPair: newKeyPair, openPrivate: openPrivate, sealTo: sealTo, openFrom: openFrom,
     remoteStore: remoteStore, localStore: localStore
   };
 })(typeof window !== 'undefined' ? window : globalThis);
