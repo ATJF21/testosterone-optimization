@@ -150,3 +150,7 @@
 .tp-sw.sw-you { background: #1d4ed8; } .tp-sw.sw-opt { background: #c2410c; } .tp-sw.sw-med { background: #8a8a8a; }
 .tp-boosts li small { display: block; color: var(--ink-3); font-size: 13px; margin-top: 2px; }
 .tp-plansum { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }
+.tp-share { margin: 14px 0 0; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent-soft); font-size: 14px; }
+.tp-share p { margin: 0 0 8px; }
+.tp-share .row2 { margin-top: 8px; }
+.tp-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }

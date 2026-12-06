@@ -96,6 +96,7 @@
     if (TTTrip.status(s, p) !== 'reveal') return Promise.resolve(false);
     return myProfile().then(function (r) {
       s.result = { T: r.T, pct: r.pct, arch: r.arch, peerAt: p.updated, at: new Date().toISOString() };
+      if (s.shared) s.shared = sharePayload(r, s.shared.withheld && s.shared.withheld.length);   // keep a public profile current
       return store.put(selfKey(me.slug), s);
     }).then(function () { return true; });
   }
@@ -143,7 +144,7 @@
 
     $('leaderboard').innerHTML = done.map(function (r, k) {
       return '<li><button type="button" class="tp-lbrow" data-p="' + r.i + '"><span class="tp-rank">' + (k + 1) + '</span><img src="' + face(r.name) + '" alt="">' +
-        '<span class="tp-lbname"><b>' + esc(r.name) + '</b><small>' + esc(r.arch) + '</small></span>' +
+        '<span class="tp-lbname"><b>' + esc(r.name) + '</b><small>' + esc(r.arch) + (recs.self[slug(r.name)].shared ? ' · profile public' : '') + '</small></span>' +
         '<span class="tp-lbT"><b>' + r.T.toFixed(1) + '</b><small>ngE · ' + ord(Math.floor(r.pct)) + ' pct</small></span></button></li>';
     }).join('');
     $('lbEmpty').hidden = done.length > 0;
@@ -277,6 +278,7 @@
     }[st];
     $('step3go').hidden = st !== 'complete';
     $('step3go').onclick = function () { showProfile(me.i); };
+    if (st === 'complete') renderShare($('homeShare')); else $('homeShare').hidden = true;
     $('admin').hidden = me.slug !== 'alex-fung';
     show('home');
   }
@@ -505,19 +507,73 @@
     $('proT').textContent = pub.T.toFixed(1);
     $('proPct').textContent = 'Above ' + pub.pct.toFixed(1) + '% of the 10,000-man synthetic population · optimum ' + M.summary.Tstar.toFixed(1) + ' ngE';
     $('proArch').innerHTML = 'Nearest archetype: <b>' + esc(pub.arch) + '</b>';
-    var mine = me && me.i === i && me.priv;
+    var mine = me && me.i === i && me.priv, sh = sharedOf(i);
     $('proPrivate').hidden = true;
+    $('proShare').hidden = true;
     $('proNote').hidden = false;
-    $('proNote').textContent = mine ? 'Decrypting your answers…' : 'Score, percentile and archetype are public. ' + first(n) + '\'s answers, his ratings and the breakdown are encrypted and visible only to him.';
+    $('proNote').textContent = mine ? 'Decrypting your answers…' : sh ? first(n) + ' made his profile public.' + (sh.withheld.length ? ' He withheld penis size; it is set to the population median below.' : '') :
+      'Score, percentile and archetype are public. ' + first(n) + '\'s answers, his ratings and the breakdown are private to him unless he makes his profile public.';
     show('profile');
-    if (!mine) return;
-    myProfile().then(function (r) { renderPrivate(r); }).catch(function (e) { $('proNote').textContent = 'Could not decrypt your answers (' + (e && e.message || e) + ').'; });
+    if (!mine) { if (sh) renderPrivate(sh, n, false); return; }
+    myProfile().then(function (r) { renderPrivate(r, n, true); renderShare($('proShare'), r); }).catch(function (e) { $('proNote').textContent = 'Could not decrypt your answers (' + (e && e.message || e) + ').'; });
   }
-  function renderPrivate(r) {
+
+  // ------------------------------------------------------------ public profiles
+  // A player may publish his own full profile (the group voted for it). Only
+  // his device can: it decrypts both halves and writes them in the clear to
+  // his own record as `shared`. He may withhold penis size. Nobody else can
+  // publish it for him, because nobody else has the keys.
+  function clampTo(c, v) { var a = AX[c - 1]; v = Number(v); return isFinite(v) ? Math.min(a.hi, Math.max(a.lo, v)) : null; }
+  function cleanVals(o) { var out = {}; Object.keys(o || {}).forEach(function (c) { var v = clampTo(+c, o[c]); if (+c >= 1 && +c <= 39 && v !== null) out[c] = v; }); return out; }
+  function sharedOf(i) {
+    var s = slug(PLAYERS[i]), sr = recs.self[s];
+    if (!profileOf(s) || !sr.shared || typeof sr.shared !== 'object') return null;
+    var self = cleanVals(sr.shared.self), peer = cleanVals(sr.shared.peer);
+    var x = TTTrip.buildX(XDEF, self, peer, recordsFor(i));
+    var e = TTModel.evaluate(x, P), m = TTModel.match(x, M.archetypes, AX, M.archetypeMatch);
+    return { x: x, self: self, peer: peer, withheld: Array.isArray(sr.shared.withheld) ? sr.shared.withheld.filter(function (c) { return c === 2; }) : [],
+      T: e.T, pct: TTModel.percentile(e.T, M.population.sortedT), arch: M.archetypes[m.index].name };
+  }
+  function sharePayload(r, hide) {
+    var self = Object.assign({}, r.self);
+    if (hide) delete self[2];
+    return { self: self, peer: r.peer, withheld: hide ? [2] : [], at: new Date().toISOString() };
+  }
+  function setShared(on, hide) {
+    var s = recs.self[me.slug];
+    return (on ? myProfile().then(function (r) { s.shared = sharePayload(r, hide); }) : Promise.resolve(s.shared = null))
+      .then(function () { return store.put(selfKey(me.slug), s); });
+  }
+  // Controls, shown to the owner on his profile and as a banner on his page.
+  function renderShare(box, r) {
+    var s = recs.self[me.slug], on = !!(s && s.shared), hid = on && s.shared.withheld && s.shared.withheld.length;
+    box.hidden = false;
+    box.innerHTML = on
+      ? '<p><b>Your profile is public.</b> Anyone can see your answers, your rater\'s ratings, the chart and the plan' + (hid ? ', except penis size' : '') + '.</p>' +
+        '<div class="row2"><button class="btn" type="button" data-sh="off">Make it private again</button></div>'
+      : '<p><b>The group voted to make profiles public.</b> Only you can publish yours: nobody else has the key. Publishing shows your answers, your rater\'s ratings, the chart and the plan to everyone.</p>' +
+        '<label class="tp-check"><input type="checkbox" id="' + box.id + 'Hide"> Leave out penis size</label>' +
+        '<div class="row2"><button class="btn primary" type="button" data-sh="on">Make my profile public</button></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-sh]'), function (b) {
+      b.onclick = function () {
+        var turnOn = b.dataset.sh === 'on', hide = turnOn && $(box.id + 'Hide') && $(box.id + 'Hide').checked;
+        b.disabled = true;
+        setShared(turnOn, hide).then(function () { if (view === 'profile') showProfile(me.i); else goHome(); }).catch(fail);
+      };
+    });
+  }
+  function renderPrivate(r, n, mine) {
     if (view !== 'profile') return;
-    $('proNote').textContent = 'Only you can see this section. It is decrypted on this device and never published.';
+    var f = first(n), withheld = r.withheld || [];
+    $('proNote').textContent = mine ? (recs.self[me.slug].shared ? 'Your profile is public: everyone can see this section.' : 'Only you can see this section. It is decrypted on this device and never published.') : $('proNote').textContent;
+    $('proHRadar').textContent = mine ? 'You against the optimum' : f + ' against the optimum';
+    $('proYou').textContent = mine ? 'You' : f;
+    $('proHPeer').textContent = (mine ? 'What your rater put in' : 'What ' + f + '\'s rater put in') + ', and the recorded result';
+    $('proHSelf').textContent = mine ? 'What you reported' : 'What ' + f + ' reported';
+    $('proHCurves').textContent = mine ? 'Where you sit on each curve' : 'Where ' + f + ' sits on each curve';
     var list = function (role, vals) {
       return ITEMS.filter(function (t) { return t.role === role; }).map(function (t) {
+        if (withheld.indexOf(t.col) >= 0) return '<li>' + chip(t.col) + '<span>' + esc(t.label) + '</span><b>withheld</b></li>';
         var v = vals && vals[t.col] !== undefined ? vals[t.col] : r.x[t.col - 1];
         return '<li>' + chip(t.col) + '<span>' + esc(t.label) + '</span><b>' + esc(fmt(t.col, Number(v))) + '</b></li>';
       }).join('');
