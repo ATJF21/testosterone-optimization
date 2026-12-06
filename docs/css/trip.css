@@ -148,3 +148,5 @@
 .tp-radar .r-you { fill: rgba(29,78,216,.18); stroke: #1d4ed8; stroke-width: 2.4; stroke-linejoin: round; }
 .tp-sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin: 0 4px 0 2px; }
 .tp-sw.sw-you { background: #1d4ed8; } .tp-sw.sw-opt { background: #c2410c; } .tp-sw.sw-med { background: #8a8a8a; }
+.tp-boosts li small { display: block; color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+.tp-plansum { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }

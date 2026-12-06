@@ -526,19 +526,99 @@
     $('proSelf').innerHTML = list('self', r.self);
     $('proPrivate').hidden = false;
     $('proRadar').innerHTML = radar(r.x);
-    // largest gains
-    var g = TTModel.gaps(r.x, XSTAR, P, AX), rows = [];
-    g.forEach(function (v, k) { var a = k + 1; if (v === null || a === 31 || a === 33 || v <= 0.05) return; rows.push({ a: a, v: v }); });
-    rows.sort(function (p, q) { return q.v - p.v; });
-    $('proBoosts').innerHTML = rows.slice(0, 6).map(function (z) {
-      var c = z.a, ax = AX[c - 1];
-      var extra = c === 11 ? '; voice ' + fmt(36, r.x[35]) + ' → ' + fmt(36, XSTAR[35]) : c === 21 ? '; win rate ' + fmt(37, r.x[36]) + ' → ' + fmt(37, XSTAR[36]) : '';
-      return '<li>' + chip(c) + '<div><b>' + esc(ax.label) + '</b>: ' +
-        esc(fmt(c, r.x[c - 1])) + ' → ' + esc(fmt(c, XSTAR[c - 1])) + esc(extra) + '</div><span class="tp-gain">+' + z.v.toFixed(1) + ' ngE</span></li>';
-    }).join('') || '<li>Nothing left to gain. You are at the optimum.</li>';
+    renderPlan(r);
     // curves
     var wrap = $('proCurves'); wrap.innerHTML = '';
     for (var k = 1; k <= 35; k++) wrap.appendChild(curve(k, r.x));
+  }
+
+  // ------------------------------------------------------------ improvement plan
+  // Greedy, personalised: for every input you can change, find the value that
+  // maximises T with the rest of your profile held fixed (the axes interact,
+  // so this is not simply the global optimum), take the single largest gain,
+  // apply it, and repeat. Fixed inputs are left out: anatomy (1, 2), voice
+  // pitch (36), the axis-31 floor, axis 33 (no optimum) and the election (39).
+  var FIXED = { 1: 1, 2: 1, 31: 1, 33: 1, 36: 1, 39: 1 };
+  var TIPS = {
+    3: ['Let it grow back.', 'Wax, laser, or wait.'],
+    4: ['Manscape more thoroughly.', 'Put the trimmer away.'],
+    5: ['Add a step: cleanser, moisturiser, SPF.', 'Drop steps. Bar soap is a routine.'],
+    6: ['Care visibly less. Reply later.', 'Let people see that you care about something.'],
+    7: ['Hold the door. Stand up straight. Take the aisle seat without asking.', 'Dial the Chad down a notch.'],
+    8: ['Fewer bits. More discipline.', 'Tell more jokes. Commit to the bit.'],
+    9: ['Breathe. Sit down. The flight will leave when it leaves.', 'More urgency. Walk faster.'],
+    10: ['Start the dance floor.', 'Think once before you do it.'],
+    11: ['Project. Speak from the diaphragm.', 'Use your indoor voice.'],
+    12: ['Say more. Send the voice note.', 'Say less. Let the silence sit.'],
+    13: ['Tell a friend how you are actually doing.', 'Keep a little more in the vault.'],
+    14: ['Book a riding lesson.', 'Sell the horse.'],
+    15: ['Grill more often. Weeknights count.', 'Rest the grill.'],
+    16: ['Cook more of your own meals.', 'Let someone else cook now and then.'],
+    17: ['The model wants you a little faster. The model does not pay your tickets.', 'Ease off the pedal.'],
+    18: ['Save a larger share of what you earn.', 'Spend a little more of it.'],
+    19: ['Size up the chain.', 'Size down the chain.'],
+    20: ['Add a piece.', 'Take a piece off.'],
+    21: ['Play more rated games and review your losses.', 'Your rating is past its peak for your win rate. Play stronger opponents.'],
+    37: ['Win more: play opponents you can beat.', 'Lose a few. Play up a level.'],
+    22: ['Read more papers. The whole paper, not the abstract.', 'Read fewer papers.'],
+    23: ['Read more novels.', 'Read fewer novels.'],
+    24: ['More podcasts on the commute.', 'Fewer podcasts. Try silence.'],
+    25: ['Learn more general knowledge. Pub quizzes count.', 'Know slightly less.'],
+    26: ['Raise your GPA.', 'Relax about the GPA.'],
+    27: ['Use bigger words, out loud.', 'Use plainer words.'],
+    28: ['Learn more words.', 'Stop memorising vocabulary.'],
+    29: ['More screen time.', 'Cut screen time. Put the phone in another room.'],
+    30: ['Make more friends who are girls.', 'Spend more time with the boys.'],
+    32: ['Follow politics more closely.', 'Spend less time on politics.'],
+    34: ['Move toward volcel.', 'Move toward incel.'],
+    35: ['Lose more games at the next round robin.', 'Win more games at the next round robin.']
+  };
+  function candidates(c) {
+    var a = AX[c - 1];
+    if (a.type === 'binary') return [0, 1];
+    if (a.type === 'categorical') { var g = []; for (var v = a.lo; v <= a.hi; v++) g.push(v); return g; }
+    var out = [], N = 60;
+    for (var j = 0; j <= N; j++) {
+      var u = j / N, val = c === 12 ? a.lo * Math.pow(a.hi / a.lo, u) : a.lo + u * (a.hi - a.lo);
+      out.push(TTTrip.snap(val, a));
+    }
+    return out;
+  }
+  function plan(x0) {
+    var x = x0.slice(), T = TTModel.evaluate(x, P).T, steps = [], used = {};
+    for (var s = 0; s < 5; s++) {
+      var best = null;
+      for (var c = 3; c <= 38; c++) {
+        if (FIXED[c] || used[c]) continue;
+        candidates(c).forEach(function (v) {
+          if (v === x[c - 1]) return;
+          var y = x.slice(); y[c - 1] = v; y[30] = Math.max(y[30], 90);
+          var g = TTModel.evaluate(y, P).T - T;
+          if (!best || g > best.gain) best = { c: c, from: x[c - 1], to: v, gain: g };
+        });
+      }
+      if (!best || best.gain < 0.5) break;
+      x[best.c - 1] = best.to; T += best.gain; used[best.c] = 1;
+      best.T = T; steps.push(best);
+    }
+    return { steps: steps, x: x, T: T };
+  }
+  function tip(st) {
+    var c = st.c, t = TIPS[c];
+    if (c === 38) return 'Switch to ' + M.genres[Math.round(st.to) - 1].toLowerCase() + '.';
+    if (c === 14) return st.to ? t[0] : t[1];
+    return t ? t[st.to > st.from ? 0 : 1] : '';
+  }
+  function renderPlan(r) {
+    var p = plan(r.x), T0 = TTModel.evaluate(r.x, P).T;
+    if (!p.steps.length) { $('proBoosts').innerHTML = '<li>Nothing left to gain. You are at the optimum.</li>'; $('proPlanSum').textContent = ''; return; }
+    $('proBoosts').innerHTML = p.steps.map(function (st) {
+      var c = st.c, who = ROLE[c] === 'peer' ? ' Your rater decides this one, so give him a reason.' : ROLE[c] === 'record' ? ' Recorded from the round robin.' : '';
+      return '<li>' + chip(c) + '<div><b>' + esc(tip(st)) + '</b><small>' + esc(AX[c - 1].label) + ': ' + esc(fmt(c, st.from)) + ' → ' + esc(fmt(c, st.to)) + '.' + esc(who) + '</small></div>' +
+        '<span class="tp-gain">+' + st.gain.toFixed(1) + ' ngE</span></li>';
+    }).join('');
+    var pct0 = TTModel.percentile(T0, M.population.sortedT), pct1 = TTModel.percentile(p.T, M.population.sortedT);
+    $('proPlanSum').textContent = 'All ' + p.steps.length + ' together: ' + T0.toFixed(1) + ' → ' + p.T.toFixed(1) + ' ngE, ' + ord(Math.floor(pct0)) + ' → ' + ord(Math.floor(pct1)) + ' percentile. Each gain is measured after the ones above it, because the axes interact.';
   }
 
   // Spider chart, as in the paper's radar figure: each of the 35 axes as a

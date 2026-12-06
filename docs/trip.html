@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,600&family=Permanent+Marker&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612061041">
-<link rel="stylesheet" href="css/trip.css?v=202612061041">
+<link rel="stylesheet" href="css/style.css?v=202612061052">
+<link rel="stylesheet" href="css/trip.css?v=202612061052">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c2410c'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' font-weight='700' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
 </head>
 <body class="trip">
@@ -155,8 +155,10 @@
     <ul class="tp-inputs" id="proPeer"></ul>
     <h2 class="tp-h">What you reported</h2>
     <ul class="tp-inputs" id="proSelf"></ul>
-    <h2 class="tp-h">What would raise it the most</h2>
+    <h2 class="tp-h">Highest-leverage improvements</h2>
+    <p class="qhint">Your personal plan, in order. Each step moves one input to the value that helps you most given everything else about you.</p>
     <ol class="tp-boosts" id="proBoosts"></ol>
+    <p class="tp-plansum" id="proPlanSum"></p>
     <h2 class="tp-h">Where you sit on each curve</h2>
     <p class="qhint">Each panel sweeps one axis with everything else held at your values. Dot: you. Tick: <i>Homo testosteronicus optimus</i>. <span class="tp-k self">S</span> self-reported, <span class="tp-k peer">P</span> peer-rated, <span class="tp-k record">R</span> recorded (gooner round robin).</p>
     <div class="tp-curves" id="proCurves"></div>
@@ -166,9 +168,9 @@
 
 <footer class="foot"><div class="wrap narrow fine">Break Trip Profiles runs on the same <code>model.json</code> as the paper. Responses are stored in a shared store; answers and peer ratings are encrypted on the device and readable only by the person they describe. The board shows only each score, percentile and archetype. <a href="https://github.com/ATJF21/testosterone-optimization">Code</a>.</div></footer>
 
-<script src="js/model.js?v=202612061041"></script>
-<script src="js/vocab.js?v=202612061041"></script>
-<script src="js/trip-core.js?v=202612061041"></script>
-<script src="js/trip.js?v=202612061041"></script>
+<script src="js/model.js?v=202612061052"></script>
+<script src="js/vocab.js?v=202612061052"></script>
+<script src="js/trip-core.js?v=202612061052"></script>
+<script src="js/trip.js?v=202612061052"></script>
 </body>
 </html>
