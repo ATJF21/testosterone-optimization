@@ -77,6 +77,7 @@ for k = 1:numel(H)
 end
 J.archetypeMatch = struct('tau', 0.15, 'theta', 0.26);
 J.quiz = R.quiz;
+J.trip = R.trip;
 J.nearOptimal = struct('axis', num2cell(1:35)', 'lo', num2cell(R.nearopt(:,1)), 'hi', num2cell(R.nearopt(:,2)));
 J.meta.paramHash = phash;
 J.meta.cornerAxes = R.cornerAxes;
@@ -94,6 +95,8 @@ fid = fopen(fullfile(root, 'docs', 'model.json'), 'w'); fwrite(fid, txt); fclose
 % ---------------------------------------------------------------- LaTeX
 f = fopen(fullfile(gd, 'results.tex'), 'w');
 m = @(name, val) fprintf(f, '\\newcommand{\\%s}{%s}\n', name, val);
+V = tt_vocab(); m('NvocabPool', sprintf('%d', numel(V.pool))); m('NvocabItems', sprintf('%d', V.n));
+m('NtripSelf', sprintf('%d', numel(R.trip.selfCols))); m('NtripPeer', sprintf('%d', numel(R.trip.peerCols))); m('NtripPlayers', sprintf('%d', numel(R.trip.players)));
 m('Tstar', sprintf('%.1f', R.Tstar));
 m('Tmed', sprintf('%.1f', median(R.Tpop)));
 m('Tpfive', sprintf('%.1f', prctile(R.Tpop, 5)));
@@ -263,10 +266,9 @@ for i = 1:numel(Z)
         case 'mcq'
             opts = 'Five multiple-choice items; value $= 20\times$ correct';
             for n = 0:5, rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, sprintf('%d correct', n), 20*n, A.unit{c}}; end %#ok<AGROW>
-        case 'slang'
-            opts = 'Slang terms per 100 words in pasted text (fixed word list), rounded to 0.1, clamped to [0, 20]; skip $\to$ median';
-            rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, 'computed: 100 x slang terms / words', NaN, A.unit{c}}; %#ok<AGROW>
-            rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, 'skip', R.xdef(c), A.unit{c}}; %#ok<AGROW>
+        case 'vocab'
+            opts = sprintf('%d words drawn from a pool of %d, four definitions each; value $= \\mathrm{round}(100\\times$ correct$/%d)$', z.items.n, numel(z.items.pool), z.items.n);
+            for n = 0:z.items.n, rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, sprintf('%d correct', n), round(100*n/z.items.n), A.unit{c}}; end %#ok<AGROW>
         case 'number'
             opts = sprintf('Entered value, clamped to [0, 4]; %s $\\to$ %.2f', z.options.label, z.options.value);
             rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, 'entered value', NaN, A.unit{c}}; %#ok<AGROW>
@@ -280,6 +282,33 @@ end
 fclose(f);
 qm = cell2table(rows, 'VariableNames', {'question','axis','column','prompt','option','value','unit'});
 writetable(qm, fullfile(dd, 'quiz_mapping.csv'));
+
+% Break Trip data-collection protocol (paper table and data/trip_protocol.csv)
+TI = R.trip.items;
+f = fopen(fullfile(gd, 'trip_table.tex'), 'w');
+trows = {};
+for role = {'self', 'peer'}
+    sel = TI(strcmp({TI.role}, role{1}));
+    [~, o] = sort(arrayfun(@(t) t.axis + (t.col > 35)/2, sel)); sel = sel(o);
+    for t = sel
+        axn = sprintf('%d', t.axis); if t.col > 35, axn = sprintf('%db', t.axis); end
+        if strcmp(t.kind, 'quiz')
+            how = 'assessment item'; if any(t.col == [25 28]), how = 'tested'; end
+        elseif strcmp(t.role, 'peer')
+            how = sprintf('slider, %s $\\leftrightarrow$ %s', latexesc(t.left), latexesc(t.right));
+        elseif strcmp(t.kind, 'choice')
+            how = 'choice';
+        else
+            how = sprintf('slider, %s--%s', num2str(t.lo), num2str(t.hi));
+        end
+        fprintf(f, '%s & %s & %s & %s\\\\\n', axn, latexesc(t.label), role{1}, how);
+        pr = t.prompts{1}; if isempty(pr), pr = ['(assessment item ' t.quiz ')']; end
+        trows(end+1,:) = {t.col, t.axis, t.label, t.role, t.kind, pr, t.unit, t.lo, t.hi}; %#ok<AGROW>
+    end
+end
+fclose(f);
+writetable(cell2table(trows, 'VariableNames', {'column','axis','label','role','kind','prompt','unit','lo','hi'}), ...
+    fullfile(dd, 'trip_protocol.csv'));
 
 % archetype distribution and near-optimal ranges
 writetable(table(string({R.H.name})', 100*R.archDist, 'VariableNames', {'archetype','percent_of_1000'}), ...

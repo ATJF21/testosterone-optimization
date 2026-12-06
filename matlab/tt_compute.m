@@ -57,6 +57,7 @@ xdef = xmed; xdef(31) = 90;
 R.xdef = xdef;
 R.H = tt_archetypes(xdef, xsd);
 R.quiz = tt_quiz(xdef);
+R.trip = tt_trip(xdef);
 
 % near-optimal ranges: values of each axis within 1 ngE of T(x*), others at x*
 R.nearopt = tt_nearopt(P, A, xsd, R.Tstar, 1.0);

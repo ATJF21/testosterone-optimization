@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break Trip Profiles</title>
+<meta name="description" content="Eleven men. Half of each profile self-reported, half rated by a randomly assigned friend. One testosterone landscape.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Break Trip Profiles">
+<meta property="og:description" content="Fill in your half. Rate your assigned friend. Find out who is closest to Homo testosteronicus optimus.">
+<meta property="og:image" content="https://atjf21.github.io/testosterone-optimization/og.png">
+<meta property="og:url" content="https://atjf21.github.io/testosterone-optimization/trip.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,600&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/trip.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c2410c'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' font-weight='700' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+</head>
+<body class="trip">
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="trip.html">Break Trip Profiles</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#board" data-go="board">Board</a>
+      <a href="./">Solo assessment</a>
+      <a href="paper.pdf">Paper</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap narrow">
+  <div id="loading" class="tp-loading">Loading the landscape…</div>
+  <div id="err" class="tp-err" hidden></div>
+
+  <!-- Board: status, leaderboard, gallery -->
+  <section id="board" hidden>
+    <div class="tp-hero">
+      <div class="kicker">Data collection in progress</div>
+      <h1>Break Trip Profiles</h1>
+      <p class="pitch">Each of you fills in the half of your profile that only you know. A randomly assigned friend fills in the vibes. When both halves are in, the model scores you.</p>
+      <div class="tp-me" id="meBar"></div>
+    </div>
+
+    <h2 class="tp-h">Leaderboard</h2>
+    <ol class="tp-lb" id="leaderboard"></ol>
+    <p class="fine" id="lbEmpty">No complete profiles yet. Somebody has to go first.</p>
+
+    <h2 class="tp-h">Still waiting</h2>
+    <ul class="tp-wait" id="waiting"></ul>
+
+    <h2 class="tp-h">Gallery</h2>
+    <div class="tp-gallery" id="gallery"></div>
+    <p class="fine tp-sync" id="sync"></p>
+  </section>
+
+  <!-- Who are you -->
+  <section id="pick" hidden>
+    <h1 class="tp-title">Who are you?</h1>
+    <p class="qhint">Pick your face. The first time, you set a passcode. It encrypts your self-reported answers on this device, so nobody can read them until your profile is complete.</p>
+    <div class="tp-faces" id="faces"></div>
+    <button class="btn" type="button" data-go="board">Back to the board</button>
+  </section>
+
+  <!-- Passcode -->
+  <section id="pass" hidden>
+    <div class="tp-passcard">
+      <img id="passFace" alt="">
+      <h1 class="tp-title" id="passTitle"></h1>
+      <p class="qhint" id="passHint"></p>
+      <form id="passForm" autocomplete="off">
+        <input type="password" id="pass1" class="tp-input" minlength="6" placeholder="Passcode, 6+ characters" aria-label="Passcode">
+        <input type="password" id="pass2" class="tp-input" minlength="6" placeholder="Same passcode again" aria-label="Confirm passcode">
+        <p class="tp-msg" id="passMsg" aria-live="polite"></p>
+        <div class="row2"><button class="btn primary" type="submit" id="passGo">Continue</button><button class="btn" type="button" data-go="pick">Not me</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Player home -->
+  <section id="home" hidden>
+    <div class="tp-homehead">
+      <img id="homeFace" alt="">
+      <div><div class="kicker">Signed in</div><h1 class="tp-title" id="homeName"></h1></div>
+    </div>
+    <div class="tp-steps">
+      <div class="tp-step" id="step1">
+        <div class="tp-stepn">1</div>
+        <div class="tp-stepb"><h2>Your half</h2><p id="step1txt"></p><button class="btn primary" type="button" id="step1go"></button></div>
+      </div>
+      <div class="tp-step" id="step2">
+        <div class="tp-stepn">2</div>
+        <div class="tp-stepb"><h2>Your subject</h2><p id="step2txt"></p><button class="btn primary" type="button" id="step2go"></button></div>
+      </div>
+      <div class="tp-step" id="step3">
+        <div class="tp-stepn">3</div>
+        <div class="tp-stepb"><h2>Your profile</h2><p id="step3txt"></p><button class="btn" type="button" id="step3go" hidden>See your profile</button></div>
+      </div>
+    </div>
+    <div class="row2"><button class="btn" type="button" data-go="board">Board</button><button class="btn" type="button" id="signout">Sign out on this device</button></div>
+    <details class="tp-admin" id="admin" hidden>
+      <summary>Organiser controls</summary>
+      <p class="qhint">Re-randomizing draws a new derangement and discards every peer rating. Wiping starts the whole trip over, passcodes included.</p>
+      <div class="row2"><button class="btn" type="button" id="rerand">Re-randomize raters</button><button class="btn" type="button" id="wipe">Wipe everything</button></div>
+    </details>
+  </section>
+
+  <!-- Question flow (self and peer) -->
+  <section id="flow" hidden>
+    <div class="tp-flowtop">
+      <button class="linkbtn" type="button" id="fBack">← Back</button>
+      <span class="qcount" id="fCount"></span>
+      <button class="linkbtn" type="button" id="fExit">Save and exit</button>
+    </div>
+    <div class="progress"><div class="bar" id="fProg"></div></div>
+    <div class="tp-subject" id="subject" hidden>
+      <div class="polaroid" id="polaroid">
+        <img id="subjFace" alt="">
+        <div class="pcap" id="subjName"></div>
+        <div class="stamp">Subject under review</div>
+      </div>
+    </div>
+    <div class="tp-card" id="fCard"></div>
+  </section>
+
+  <!-- Reveal -->
+  <section id="reveal" hidden>
+    <div class="tp-reveal">
+      <div class="polaroid big" id="revPol"><img id="revFace" alt=""><div class="pcap" id="revName"></div><div class="stamp filed">Profile filed</div></div>
+      <h1 class="tp-title" id="revTitle"></h1>
+      <p class="qhint" id="revTxt"></p>
+      <button class="btn primary" type="button" id="revGo">Continue</button>
+    </div>
+  </section>
+
+  <!-- Profile detail -->
+  <section id="profile" hidden>
+    <button class="linkbtn" type="button" data-go="board">← Board</button>
+    <div class="tp-prohead">
+      <div class="polaroid" id="proPol"><img id="proFace" alt=""><div class="pcap" id="proName"></div></div>
+      <div>
+        <div class="kicker" id="proRank"></div>
+        <div class="tp-score"><b id="proT"></b> <span>ngE</span></div>
+        <div id="proPct" class="tp-pct"></div>
+        <div id="proArch" class="tp-arch"></div>
+      </div>
+    </div>
+    <h2 class="tp-h">What would raise it the most</h2>
+    <ol class="tp-boosts" id="proBoosts"></ol>
+    <h2 class="tp-h">Where he sits on each curve</h2>
+    <p class="qhint">Each panel sweeps one axis with everything else held at his values. Dot: him. Tick: <i>Homo testosteronicus optimus</i>. <span class="tp-k self">S</span> self-reported, <span class="tp-k peer">P</span> peer-rated.</p>
+    <div class="tp-curves" id="proCurves"></div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap narrow fine">Break Trip Profiles runs on the same <code>model.json</code> as the paper. Responses are stored in a shared store; self-reported halves are encrypted on the device until the profile is complete. <a href="https://github.com/ATJF21/testosterone-optimization">Code</a>.</div></footer>
+
+<script src="js/model.js"></script>
+<script src="js/vocab.js"></script>
+<script src="js/trip-core.js"></script>
+<script src="js/trip.js"></script>
+</body>
+</html>
