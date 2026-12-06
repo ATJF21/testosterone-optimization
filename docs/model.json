@@ -3,7 +3,7 @@
     "title": "Global optimization of the male testosterone landscape",
     "units": "ngE (nanogram-per-decilitre equivalents)",
     "seed": 2.0260521E+7,
-    "generated": "2026-12-06T15:04:31Z",
+    "generated": "2026-12-06T15:45:09Z",
     "matlab": "24.2.0.2923080 (R2024b) Update 6",
     "paramHash": "b3097aaefbfe",
     "cornerAxes": [
@@ -13355,7 +13355,7 @@
         "prompts": [
           "What is your head circumference, in cm?"
         ],
-        "hint": "Tape around the forehead. A fitted cap in L fits about 59 cm.",
+        "hint": "No tape measure? Go by a size you know. Fitted cap (New Era): 7 = 56 cm, 7 1/8 = 57, 7 1/4 = 58, 7 3/8 = 59, 7 1/2 = 60, 7 5/8 = 61, 7 3/4 = 62. Hat or helmet S = 55, M = 57, L = 59, XL = 61. Bike and ski helmets give a range on the sticker inside; take the middle. Most men are 56 to 59.",
         "left": "",
         "right": "",
         "scale": "lin",

@@ -25,7 +25,7 @@ it = {};
 sk = @(label) struct('label', label, 'value', []);   % value filled below
 
 % ---------------------------------------------------------------- self
-it{end+1} = S(1,  'slider', {'What is your head circumference, in cm?'}, 'Tape around the forehead. A fitted cap in L fits about 59 cm.', '', '', 'lin', []);
+it{end+1} = S(1,  'slider', {'What is your head circumference, in cm?'}, 'No tape measure? Go by a size you know. Fitted cap (New Era): 7 = 56 cm, 7 1/8 = 57, 7 1/4 = 58, 7 3/8 = 59, 7 1/2 = 60, 7 5/8 = 61, 7 3/4 = 62. Hat or helmet S = 55, M = 57, L = 59, XL = 61. Bike and ski helmets give a range on the sticker inside; take the middle. Most men are 56 to 59.', '', '', 'lin', []);
 it{end+1} = S(2,  'slider', {'Penis length, in cm?'}, 'Self-report. Not verified. Not shown to anyone until your profile is complete.', '', '', 'lin', sk('Prefer not to say'));
 it{end+1} = S(3,  'slider', {'How much of your body has hair on it, in percent?'}, '0 = dolphin, 100 = full sasquatch.', 'Dolphin', 'Sasquatch', 'lin', []);
 it{end+1} = S(4,  'slider', {'How much of that do you shave?'}, '0 = none, 50 = trimmed, 100 = full manscape.', 'None', 'Full manscape', 'lin', []);
