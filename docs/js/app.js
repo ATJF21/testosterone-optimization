@@ -345,8 +345,15 @@
     $('rArch').classList.toggle('italic', r.match.index === 0);
     $('rArchDesc').textContent = top.description;
     var second = order[0][1] === r.match.index ? order[1] : order[0];
-    $('rArch2').textContent = 'Match: ' + (100 * r.match.w[r.match.index]).toFixed(0) + '% ' + top.name +
-      ' · ' + (100 * second[0]).toFixed(0) + '% ' + M.archetypes[second[1]].name;
+    $('rArch2').innerHTML = 'Match: ' + (100 * r.match.w[r.match.index]).toFixed(0) + '% ' + esc(top.name) +
+      ' · ' + (100 * second[0]).toFixed(0) + '% ' + esc(M.archetypes[second[1]].name) +
+      '<details class="allarch"><summary>All ' + order.length + ' archetypes</summary><ol>' +
+      order.map(function (o) {
+        var h = M.archetypes[o[1]];
+        return '<li><span class="pc">' + (100 * o[0]).toFixed(1) + '%</span> <b>' + esc(h.name) + '</b><br><span class="gsub">' + esc(h.description) + '</span></li>';
+      }).join('') + '</ol></details>';
+    $('rNote33').innerHTML = '<b>Axis 33:</b> you answered ' + esc(fmtVal(33, x[32])) +
+      ' (0 pro-life, 100 pro-choice). It contributes 0 ngE: the weight is centred on zero and no solver converges on this axis, so there is no optimum to compare against. Reviewer 2 has been notified.';
     drawDotplot(x, state.friend);
     renderGaps(r.gaps, x);
     $('mT').textContent = r.T.toFixed(1); $('mP').textContent = ordinal(Math.floor(pct)) + ' pct';
@@ -356,29 +363,53 @@
     if (scroll) window.scrollTo(0, $('results').offsetTop - 8);
   }
 
-  function renderGaps(g, x) {
-    var items = [];
-    g.forEach(function (v, i) { if (v !== null && v > 0.05 && i + 1 !== 31) items.push([i + 1, v]); });   // axis 31 is a constraint, never a recommendation
-    items.sort(function (a, b) { return b[1] - a[1]; });
-    var host = $('rGaps'); host.innerHTML = '';
-    if (!items.length) { host.innerHTML = '<li class="empty">No recoverable testosterone. You are at the frontier.</li>'; return; }
-    var maxv = items[0][1];
-    items.slice(0, 8).forEach(function (it) {
-      var k = it[0], a = AX[k - 1], n = NEAR[k - 1];
-      var range = k === 14 ? 'only "yes" is within 1 ngE of the optimum' :
-        'anything from ' + fmtVal(k, n.lo) + ' to ' + fmtVal(k, n.hi) + ' is within 1 ngE';
+  function gapRow(k, x, v, maxv) {
+    var a = AX[k - 1], n = NEAR[k - 1], sub1, sub2, val;
+    if (k === 33) {
+      sub1 = 'You ' + fmtVal(33, x[32]) + ' (0 pro-life, 100 pro-choice). No optimum exists.';
+      sub2 = 'Contributes 0 ngE: the weight is centred on zero and no solver converges.';
+      val = '0.0';
+    } else if (k === 31) {
+      sub1 = 'You ' + fmtVal(31, x[30]) + ' → constraint floor 90';
+      sub2 = 'Testosterone cost of treating your wife well above the floor. Paid by design; the floor cannot be lowered.';
+      val = (v > 0 ? '+' : '') + v.toFixed(1);
+    } else {
       var extra = '';
       if (k === 11) extra = '; voice ' + fmtVal(36, x[35]) + ' → ' + fmtVal(36, XSTAR[35]);
       if (k === 21) extra = '; win rate ' + fmtVal(37, x[36]) + ' → ' + fmtVal(37, XSTAR[36]);
       if (k === 23) extra = '; genre ' + fmtVal(38, x[37]) + ' → ' + fmtVal(38, XSTAR[37]);
-      var li = document.createElement('li');
-      li.innerHTML = '<div class="gl"><span class="ax">' + k + '</span> ' + esc(a.label) +
-        '<span class="gsub">You ' + esc(fmtVal(k, x[k - 1])) + ' → optimum ' + esc(fmtVal(k, XSTAR[k - 1])) + esc(extra) + '</span>' +
-        '<span class="gsub">' + esc(range) + '</span></div>' +
-        '<div class="gb" aria-hidden="true"><span style="width:' + (100 * it[1] / maxv).toFixed(1) + '%"></span></div>' +
-        '<div class="gv">+' + it[1].toFixed(1) + '<small> ngE</small></div>';
-      host.appendChild(li);
-    });
+      sub1 = 'You ' + fmtVal(k, x[k - 1]) + ' → optimum ' + fmtVal(k, XSTAR[k - 1]) + extra;
+      sub2 = k === 14 ? 'only "yes" is within 1 ngE of the optimum' :
+        'anything from ' + fmtVal(k, n.lo) + ' to ' + fmtVal(k, n.hi) + ' is within 1 ngE';
+      val = (v > 0.05 ? '+' : '') + Math.max(0, v).toFixed(1);
+    }
+    var li = document.createElement('li');
+    if (k === 31 || k === 33) li.className = 'special';
+    var w = (k === 33 || maxv <= 0) ? 0 : Math.max(0, 100 * v / maxv);
+    li.innerHTML = '<div class="gl"><span class="ax">' + k + '</span> ' + esc(a.label) +
+      '<span class="gsub">' + esc(sub1) + '</span><span class="gsub">' + esc(sub2) + '</span></div>' +
+      '<div class="gb" aria-hidden="true"><span style="width:' + w.toFixed(1) + '%"></span></div>' +
+      '<div class="gv">' + val + '<small> ngE</small></div>';
+    return li;
+  }
+
+  function renderGaps(g, x) {
+    var items = [];
+    g.forEach(function (v, i) { if (v !== null && v > 0.05) items.push([i + 1, v]); });
+    items.sort(function (a, b) { return b[1] - a[1]; });
+    var host = $('rGaps'); host.innerHTML = '';
+    var maxv = items.length ? items[0][1] : 1;
+    if (!items.length) host.innerHTML = '<li class="empty">No recoverable testosterone. You are at the frontier.</li>';
+    items.slice(0, 8).forEach(function (it) { host.appendChild(gapRow(it[0], x, it[1], maxv)); });
+    var all = $('rAllGaps');
+    if (!all) {
+      all = document.createElement('details'); all.id = 'rAllGaps'; all.className = 'allgaps';
+      host.parentNode.insertBefore(all, host.nextSibling);
+    }
+    all.innerHTML = '<summary>Show all 35 axes</summary>';
+    var ol = document.createElement('ol'); ol.className = 'gaps';
+    for (var k = 1; k <= 35; k++) ol.appendChild(gapRow(k, x, k === 33 ? 0 : g[k - 1], maxv));
+    all.appendChild(ol);
   }
 
   function drawDotplot(x, fx) {
@@ -398,7 +429,12 @@
         y += RH; var cy = y - 4;
         el('text', { x: LW, y: y, class: 'dlabel', 'text-anchor': 'end' }, k + ' ' + AX[k - 1].label);
         el('line', { x1: X0, x2: X0 + PW, y1: cy, y2: cy, class: 'dbase' });
-        if (k === 33) { el('text', { x: X0 + PW / 2, y: y, class: 'dwithheld', 'text-anchor': 'middle' }, 'withheld'); return; }
+        if (k === 33) {   // no optimum exists; show the answer(s) only
+          el('line', { x1: X0, x2: X0 + PW, y1: cy, y2: cy, class: 'dbase33' });
+          if (fx) { var xf3 = px(33, fx[32]); el('rect', { x: xf3 - 3.5, y: cy - 3.5, width: 7, height: 7, class: 'dfriend' }); }
+          el('circle', { cx: px(33, x[32]), cy: cy, r: 4, class: 'duser' });
+          return;
+        }
         var xo = px(k, XSTAR[k - 1]), xu = px(k, x[k - 1]);
         el('line', { x1: Math.min(xo, xu), x2: Math.max(xo, xu), y1: cy, y2: cy, class: 'dlink' });
         el('rect', { x: xo - 4, y: cy - 4, width: 8, height: 8, class: 'dopt', transform: 'rotate(45 ' + xo + ' ' + cy + ')' });
@@ -419,11 +455,14 @@
     var me = evaluateProfile(state.x), fr = evaluateProfile(state.friend);
     var wins = 0, losses = 0, ties = 0, rows = [];
     for (var k = 1; k <= 35; k++) {
-      if (k === 33 || k === 31) continue;
+      if (k === 33 || k === 31) {   // shown, not contested
+        rows.push([k, 'not contested', -1, fmtVal(k, state.x[k - 1]) + ' vs ' + fmtVal(k, state.friend[k - 1])]);
+        continue;
+      }
       var gm = me.gaps[k - 1], gf = fr.gaps[k - 1], who;
       if (Math.abs(gm - gf) < 0.05) { who = 'tie'; ties++; }
       else if (gm < gf) { who = 'you'; wins++; } else { who = 'friend'; losses++; }
-      rows.push([k, who, Math.abs(gm - gf)]);
+      rows.push([k, who, Math.abs(gm - gf), fmtVal(k, state.x[k - 1]) + ' vs ' + fmtVal(k, state.friend[k - 1])]);
     }
     rows.sort(function (a, b) { return b[2] - a[2]; });
     var d = me.T - fr.T;
@@ -432,11 +471,13 @@
     var out = $('compareOut'); out.hidden = false;
     out.innerHTML = '<p class="verdict">' + verdict + '</p>' +
       '<p class="qhint">Friend: ' + fr.T.toFixed(1) + ' ngE, ' + ordinal(Math.floor(fr.percentile)) + ' percentile, ' + esc(fr.archetype) + '. ' +
-      'Axes won: you ' + wins + ', friend ' + losses + ', tied ' + ties + ' (axes 31 and 33 not contested).</p>' +
+      'Axes won: you ' + wins + ', friend ' + losses + ', tied ' + ties + '. Axis 31 (a constraint) and axis 33 (unresolved) are shown but not contested.</p>' +
       '<details><summary>Axis-by-axis winners</summary><ol class="winners">' +
       rows.map(function (r) {
-        return '<li><span class="ax">' + r[0] + '</span> ' + esc(AX[r[0] - 1].label) + ' <b class="w-' + r[1] + '">' +
-          r[1] + '</b>' + (r[1] === 'tie' ? '' : ' <small>by ' + r[2].toFixed(1) + ' ngE</small>') + '</li>';
+        var cls = r[1] === 'not contested' ? 'w-tie' : 'w-' + r[1];
+        return '<li><span class="ax">' + r[0] + '</span> ' + esc(AX[r[0] - 1].label) + ' <b class="' + cls + '">' +
+          r[1] + '</b>' + (r[2] > 0 && r[1] !== 'tie' ? ' <small>by ' + r[2].toFixed(1) + ' ngE</small>' : '') +
+          '<br><small class="gsub">' + esc(r[3]) + '</small></li>';
       }).join('') + '</ol></details>';
   }
 
@@ -531,7 +572,7 @@
         }
         row.appendChild(ctl);
         if (col === 31) { var nt = document.createElement('p'); nt.className = 'note'; nt.textContent = 'Not available for trade. Minimum 90.'; row.appendChild(nt); }
-        if (col === 33) { var nt2 = document.createElement('p'); nt2.className = 'note'; nt2.textContent = 'Accepted. Never scored. Result withheld pending convergence.'; row.appendChild(nt2); }
+        if (col === 33) { var nt2 = document.createElement('p'); nt2.className = 'note'; nt2.textContent = 'Recorded and shown. Contributes 0 ngE: no solver converges on this axis, so it has no optimum.'; row.appendChild(nt2); }
         fs.appendChild(row);
       });
       host.appendChild(fs);

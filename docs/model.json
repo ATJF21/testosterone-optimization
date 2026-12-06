@@ -3,7 +3,7 @@
     "title": "Global optimization of the male testosterone landscape",
     "units": "ngE (nanogram-per-decilitre equivalents)",
     "seed": 2.0260521E+7,
-    "generated": "2026-12-06T05:36:37Z",
+    "generated": "2026-12-06T05:39:33Z",
     "matlab": "24.2.0.2923080 (R2024b) Update 6",
     "paramHash": "907308681087",
     "cornerAxes": [
@@ -12924,7 +12924,7 @@
       "type": "stance",
       "cols": 33,
       "prompt": "Pro-life or pro-choice?",
-      "hint": "Accepted as input. Never scored.",
+      "hint": "Recorded and shown on your results. It contributes 0 ngE: the model does not converge on this axis.",
       "options": [
         {
           "label": "Pro-life",
