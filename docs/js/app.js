@@ -660,7 +660,7 @@
     window.TTApp = { model: M, evaluateProfile: evaluateProfile, buildX: buildX, state: state, drawCard: drawCard };
   }
 
-  fetch('model.json').then(function (r) { return r.json(); }).then(init).catch(function (e) {
+  fetch('model.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(init).catch(function (e) {
     $('landing').insertAdjacentHTML('beforeend', '<p class="fine">Could not load model.json (' + esc(e.message) + '). If you opened this file directly, serve the docs/ folder over HTTP.</p>');
   });
 })();

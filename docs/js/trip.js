@@ -608,7 +608,7 @@
     }, 20000);
     window.TTTripApp = { state: function () { return { meta: meta, recs: recs, me: me && { i: me.i, slug: me.slug }, view: view }; }, store: store, ns: NS };
   }
-  fetch('model.json').then(function (r) { return r.json(); }).then(init).catch(function (e) {
+  fetch('model.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(init).catch(function (e) {
     $('loading').textContent = 'Could not load model.json (' + e.message + '). Serve the docs/ folder over HTTP.';
   });
 })();
