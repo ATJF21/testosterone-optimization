@@ -32,6 +32,9 @@ authors:
   - family-names: Abbott
     given-names: Nate
     affiliation: Dartmouth College
+  - family-names: Herzallah
+    given-names: Ahmad
+    affiliation: Dartmouth College
 date-released: 2026-12-05
 year: 2026
 repository-code: "https://github.com/ATJF21/testosterone-optimization"

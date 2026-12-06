@@ -9,7 +9,7 @@
   <img src="screenshots/desktop-6-results.jpg" alt="Assessment result" width="49%">
 </p>
 
-**Alex Fung** (CEO, corresponding author), **Aryan Bawa** (MTS), **Tyler Long** (CFO), **Adam Svoboda** (COO), **Xavier Laack** (Sustainability), **Jeremy Wang** (CTO), **Pranav Akella** (DEI), **Ben Goltz** (Research Operations), **Mr. Abbott** (Senior Advisor), **Nate Abbott** (Equestrian Affairs)
+**Alex Fung** (CEO, corresponding author), **Aryan Bawa** (MTS), **Tyler Long** (CFO), **Adam Svoboda** (COO), **Xavier Laack** (Sustainability), **Jeremy Wang** (CTO), **Pranav Akella** (DEI), **Ben Goltz** (Research Operations), **Mr. Abbott** (Senior Advisor), **Nate Abbott** (Equestrian Affairs), **Ahmad Herzallah** (Field Data Collection)
 Dartmouth College, Hanover, NH, USA
 
 ## Key findings
@@ -166,7 +166,8 @@ See [`CITATION.cff`](CITATION.cff), or:
              reveals a nonconvex frontier of masculinity},
   author  = {Fung, Alex and Bawa, Aryan and Long, Tyler and Svoboda, Adam
              and Laack, Xavier and Wang, Jeremy and Akella, Pranav
-             and Goltz, Ben and {Mr. Abbott} and Abbott, Nate},
+             and Goltz, Ben and {Mr. Abbott} and Abbott, Nate
+             and Herzallah, Ahmad},
   year    = {2026},
   note    = {Manuscript. Dartmouth College},
   url     = {https://github.com/ATJF21/testosterone-optimization}
