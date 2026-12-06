@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Global optimization of the male testosterone landscape reveals a nonconvex frontier of masculinity"
+type: article
+authors:
+  - family-names: Fung
+    given-names: Alex
+    affiliation: Dartmouth College
+  - family-names: Bawa
+    given-names: Aryan
+    affiliation: Dartmouth College
+  - family-names: Long
+    given-names: Tyler
+    affiliation: Dartmouth College
+  - family-names: Svodoba
+    given-names: Adam
+    affiliation: Dartmouth College
+  - family-names: Laack
+    given-names: Xavier
+    affiliation: Dartmouth College
+  - family-names: Wang
+    given-names: Jeremy
+    affiliation: Dartmouth College
+  - family-names: Akella
+    given-names: Pranav
+    affiliation: Dartmouth College
+  - family-names: Goltz
+    given-names: Ben
+    affiliation: Dartmouth College
+  - name: "Mr. Abbott"
+    affiliation: Dartmouth College
+  - family-names: Abbott
+    given-names: Nate
+    affiliation: Dartmouth College
+date-released: 2026-12-05
+year: 2026
+repository-code: "https://github.com/ATJF21/testosterone-optimization"
+url: "https://atjf21.github.io/testosterone-optimization/"
+license: MIT
+notes: "Manuscript. Dartmouth College."
