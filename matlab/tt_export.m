@@ -24,7 +24,7 @@ writetable(array2table(R.copula, 'VariableNames', keys, 'RowNames', keys), fullf
 S = R.solvers;
 sv = table(string({S.name})', [S.T]', [S.seconds]', [S.evals]', [S.exitflag]', ...
     'VariableNames', {'solver','T','seconds','evaluations','exitflag'});
-sv = [sv; table("ConvexRelaxation", R.relax.Ttrue, R.relax.seconds, NaN, NaN, 'VariableNames', sv.Properties.VariableNames)];
+sv = [sv; table("ConvexSurrogate", R.relax.Ttrue, R.relax.seconds, NaN, NaN, 'VariableNames', sv.Properties.VariableNames)];
 writetable(sv, fullfile(dd, 'solver_results.csv'));
 xs = array2table(reshape([S.x], 37, [])', 'VariableNames', keys(1:37));
 xs.solver = string({S.name})';
@@ -41,6 +41,10 @@ tt = table(string({tp.name})', [tp.T]', [tp.pct]', string({tp.archetype})', 'Var
 writetable(tt, fullfile(dd, 'test_profiles.csv'));
 
 % ---------------------------------------------------------------- JSON
+md = java.security.MessageDigest.getInstance('SHA-256');
+md.update(uint8(jsonencode(P)));
+hb = typecast(md.digest(), 'uint8');
+phash = lower(reshape(dec2hex(hb(1:6))', 1, []));
 J.meta = struct('title', 'Global optimization of the male testosterone landscape', ...
     'units', 'ngE (nanogram-per-decilitre equivalents)', 'seed', R.seed, ...
     'generated', char(datetime('now', 'TimeZone', 'UTC', 'Format', 'yyyy-MM-dd''T''HH:mm:ss''Z''')), ...
@@ -51,6 +55,7 @@ for j = 1:height(A)
     ax(j).label = A.label{j}; ax(j).unit = A.unit{j}; ax(j).lo = A.lo(j); ax(j).hi = A.hi(j);
     ax(j).step = A.step(j); ax(j).type = A.type{j};
     ax(j).median = R.xmed(j);
+    ax(j).default = R.xdef(j);
     if j <= 37, ax(j).optimum = R.xstar(j); else, ax(j).optimum = []; end
 end
 ax(33).optimum = [];   % unresolved
@@ -62,14 +67,21 @@ J.interactions = table2struct(I);
 J.optimum = struct('x', {num2cell(R.xstar)}, 'T', R.Tstar, 'genre', 1, 'shadowPriceWife', R.shadowWife);
 J.optimum.x{33} = [];
 Ts = sort(R.Tpop);
-J.population = struct('N', numel(Ts), 'sortedT', round(Ts', 4), 'median', median(Ts));
+J.population = struct('N', numel(Ts), 'sortedT', Ts', 'median', median(Ts));
 H = R.H;
 J.archetypes = struct('name', {H.name}, 'description', {H.description}, 'x', cellfun(@(v) num2cell(v), {H.x}, 'UniformOutput', false));
 for k = 1:numel(H)
     J.archetypes(k).T = tt_model(H(k).x, P);
+    J.archetypes(k).def = num2cell(H(k).def, 2);
+    J.archetypes(k).share = R.archDist(k);
 end
+J.archetypeMatch = struct('tau', 0.15, 'theta', 0.26);
+J.quiz = R.quiz;
+J.nearOptimal = struct('axis', num2cell(1:35)', 'lo', num2cell(R.nearopt(:,1)), 'hi', num2cell(R.nearopt(:,2)));
+J.meta.paramHash = phash;
+J.meta.cornerAxes = R.cornerAxes;
 J.tests = struct('name', {tp.name}, 'x', cellfun(@(v) num2cell(v), {tp.x}, 'UniformOutput', false), ...
-    'T', {tp.T}, 'percentile', {tp.pct}, 'archetype', {tp.archetype}, ...
+    'T', {tp.T}, 'percentile', {tp.pct}, 'archetype', {tp.archetype}, 'archetypeWeights', cellfun(@(w) num2cell(w(:)'), {tp.aw}, 'UniformOutput', false), ...
     'gaps', cellfun(@(g) num2cell(g), {tp.gaps}, 'UniformOutput', false));
 txt = jsonencode(J, 'PrettyPrint', true, 'ConvertInfAndNaN', true);
 fid = fopen(fullfile(root, 'docs', 'model.json'), 'w'); fwrite(fid, txt); fclose(fid);
@@ -138,6 +150,17 @@ for k = 1:37
     m(['X' alpha(k)], sprintf(fmtfor(A.step(k)), R.xstar(k)));
 end
 m('Gooner', sprintf('%.1f', P.w35 * -1));
+m('Ncorner', sprintf('%d', numel(R.cornerAxes)));
+m('WifeCostPct', sprintf('%.2f', 100*10*R.shadowWife/R.Tstar));
+m('MCwidth', sprintf('%.0f', diff(prctile(R.mc.T, [5 95]))));
+m('Narch', sprintf('%d', numel(R.H)));
+m('ArchMax', sprintf('%.1f', 100*max(R.archDist)));
+m('ArchMin', sprintf('%.1f', 100*min(R.archDist)));
+m('ArchMaxName', R.H(find(R.archDist == max(R.archDist), 1)).name);
+m('NearPenisLo', sprintf('%.1f', R.nearopt(2,1))); m('NearPenisHi', sprintf('%.1f', R.nearopt(2,2)));
+m('NearFictionLo', sprintf('%.0f', R.nearopt(23,1))); m('NearFictionHi', sprintf('%.0f', R.nearopt(23,2)));
+m('NearChainLo', sprintf('%.1f', R.nearopt(19,1))); m('NearChainHi', sprintf('%.1f', R.nearopt(19,2)));
+m('ParamHash', phash);
 for k = 1:numel(tp)
     m(['TestT' alpha(k)], sprintf('%.1f', tp(k).T));
     m(['TestPct' alpha(k)], sprintf('%.2f', tp(k).pct));
@@ -150,7 +173,7 @@ fprintf(f, '\\begin{tabular}{lrrrr}\n\\toprule\nMethod & $T(x^*)$ (ngE) & Gap & 
 for s = 1:numel(S)
     fprintf(f, '%s & %.1f & %.1f & %s & %.1f\\\\\n', S(s).name, S(s).T, R.Tstar - S(s).T, fmtint(S(s).evals), S(s).seconds);
 end
-fprintf(f, 'Convex relaxation (QP) & %.1f & %.1f & -- & %.2f\\\\\n', R.relax.Ttrue, R.relax.gap, R.relax.seconds);
+fprintf(f, 'Convex surrogate (QP) & %.1f & %.1f & -- & %.2f\\\\\n', R.relax.Ttrue, R.relax.gap, R.relax.seconds);
 fprintf(f, '\\bottomrule\n\\end{tabular}\n');
 fclose(f);
 
@@ -197,9 +220,68 @@ for k = 1:35
     if k == 11, extra = sprintf('; pitch %.0f Hz', R.xstar(36)); end
     if k == 21, extra = sprintf('; win rate %.0f\\%%', R.xstar(37)); end
     if k == 23, extra = '; war/history'; end
-    fprintf(f, '%d & %s & %s%s & %s\\\\\n', k, latexesc(lab), v, extra, latexesc(A.unit{k}));
+    fprintf(f, '%d & %s & %s%s & %s & %s\\\\\n', k, latexesc(lab), v, extra, nearopt_str(R, A, k), latexesc(A.unit{k}));
 end
 fclose(f);
+
+% spec sheet (main text): fifteen of the most distinctive optimal values
+f = fopen(fullfile(gd, 'spec_table.tex'), 'w');
+spec = {1,'Head circumference','%.1f cm'; 2,'Penis size','%.1f cm'; 6,'Nonchalance','%.0f / 100'; ...
+    7,'Chud--Chad','%.0f / 100'; 36,'Voice pitch','%.0f Hz'; 12,'Words per day','%.0f'; ...
+    13,'Emotional disclosures','%.0f per month'; 14,'Rides horses','yes'; 15,'Grilling','%.0f per week'; ...
+    17,'Driving speed','+%.0f mph'; 18,'Savings rate','%.0f\\%%'; 19,'Chain','%.1f mm, no other jewellery'; ...
+    21,'Toilet chess','%.0f Elo, 100\\%% wins'; 26,'GPA','%.2f'; 35,'Gooner--retention','%.0f (day 7)'; ...
+    31,'Treats wife well','%.0f (constraint)'};
+for i = 1:size(spec,1)
+    c = spec{i,1}; fm = spec{i,3};
+    if contains(fm, '%'), v = sprintf(fm, R.xstar(c)); else, v = fm; end
+    fprintf(f, '%s & %s\\\\\n', spec{i,2}, v);
+end
+fclose(f);
+
+% assessment instrument (Methods) and data/quiz_mapping.csv
+Z = R.quiz;
+f = fopen(fullfile(gd, 'quiz_table.tex'), 'w');
+rows = {};
+for i = 1:numel(Z)
+    z = Z(i); c = z.cols(1);
+    axn = sprintf('%d', A.axis(c)); if c > 35, axn = sprintf('%db', A.axis(c)); end
+    switch z.type
+        case {'choice', 'stops', 'stance', 'chess'}
+            opts = strjoin(arrayfun(@(o) sprintf('%s $\\to$ %s', latexesc(o.label), num2str(o.value)), z.options, 'UniformOutput', false), '; ');
+            for o = z.options, rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, o.label, o.value, A.unit{c}}; end %#ok<AGROW>
+            if strcmp(z.type, 'chess')
+                opts = [opts '. Win rate (21b): ' strjoin(arrayfun(@(o) sprintf('%s $\\to$ %g\\%%', latexesc(o.label), o.value), z.follow.options, 'UniformOutput', false), '; ')]; %#ok<AGROW>
+                for o = z.follow.options, rows(end+1,:) = {[z.id '_winrate'], 21, 37, z.follow.prompt, o.label, o.value, A.unit{37}}; end %#ok<AGROW>
+            end
+            if strcmp(z.type, 'stance'), opts = [opts '. Never scored.']; end %#ok<AGROW>
+        case 'mcq'
+            opts = 'Five multiple-choice items; value $= 20\times$ correct';
+            for n = 0:5, rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, sprintf('%d correct', n), 20*n, A.unit{c}}; end %#ok<AGROW>
+        case 'slang'
+            opts = 'Slang terms per 100 words in pasted text (fixed word list), rounded to 0.1, clamped to [0, 20]; skip $\to$ median';
+            rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, 'computed: 100 x slang terms / words', NaN, A.unit{c}}; %#ok<AGROW>
+            rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, 'skip', R.xdef(c), A.unit{c}}; %#ok<AGROW>
+        case 'number'
+            opts = sprintf('Entered value, clamped to [0, 4]; %s $\\to$ %.2f', z.options.label, z.options.value);
+            rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, 'entered value', NaN, A.unit{c}}; %#ok<AGROW>
+            rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, z.options.label, z.options.value, A.unit{c}}; %#ok<AGROW>
+        case 'fixed'
+            opts = 'Not asked; fixed at 90 (hard constraint)';
+            rows(end+1,:) = {z.id, A.axis(c), c, z.prompt, z.options.label, z.options.value, A.unit{c}}; %#ok<AGROW>
+    end
+    fprintf(f, '%s & %s & %s\\\\\n', axn, latexesc(z.prompt), opts);
+end
+fclose(f);
+qm = cell2table(rows, 'VariableNames', {'question','axis','column','prompt','option','value','unit'});
+writetable(qm, fullfile(dd, 'quiz_mapping.csv'));
+
+% archetype distribution and near-optimal ranges
+writetable(table(string({R.H.name})', 100*R.archDist, 'VariableNames', {'archetype','percent_of_1000'}), ...
+    fullfile(dd, 'archetype_distribution.csv'));
+writetable(table((1:35)', A.label(1:35), R.xstar(1:35)', R.nearopt(:,1), R.nearopt(:,2), ...
+    'VariableNames', {'axis','label','optimum','within_1ngE_lo','within_1ngE_hi'}), fullfile(dd, 'near_optimal_ranges.csv'));
+
 end
 
 function s = fmtint(n)
@@ -217,6 +299,7 @@ if k <= 26, c = L(k); else, c = ['A' L(k-26)]; end
 end
 
 function s = latexesc(s)
+s = regexprep(s, '"([^"]*)"', '``$1''''');
 s = strrep(s, '\', '\textbackslash{}');
 s = strrep(s, '%', '\%'); s = strrep(s, '&', '\&'); s = strrep(s, '_', '\_');
 s = strrep(s, '#', '\#');
@@ -224,4 +307,13 @@ end
 
 function s = ital(s)
 if startsWith(s, 'Homo testosteronicus optimus'), s = ['\textit{' s '}']; end
+end
+
+function s = nearopt_str(R, A, k)
+% Near-optimal range (within 1 ngE of T(x*)) for the optimum table.
+if k == 33, s = '--'; return; end
+if k == 14, s = 'yes only'; return; end
+lo = R.nearopt(k,1); hi = R.nearopt(k,2);
+fm = fmtfor(A.step(k));
+s = sprintf([fm '--' fm], lo, hi);
 end
