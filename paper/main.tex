@@ -1,11 +1,11 @@
 \documentclass[9pt,twocolumn]{extarticle}
-\usepackage[a4paper,top=18mm,bottom=20mm,left=15mm,right=15mm,columnsep=6mm]{geometry}
+\usepackage[a4paper,top=17mm,bottom=19mm,left=15mm,right=15mm,columnsep=6mm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath}
 \usepackage[scaled=0.92]{helvet}
 \usepackage{microtype}
 \usepackage{graphicx}
-\usepackage{booktabs,longtable,array}
+\usepackage{booktabs,longtable,array,tabularx}
 \usepackage[super]{cite}
 \usepackage{xcolor}
 \usepackage{titlesec}
@@ -14,27 +14,44 @@
 \usepackage{enumitem}
 \usepackage{placeins}
 \usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \usepackage[hidelinks]{hyperref}
 
 \input{generated/results.tex}
 
 \definecolor{rulegrey}{gray}{0.55}
-\renewcommand{\familydefault}{\rmdefault}
+\definecolor{ink}{RGB}{26,41,61}
+\definecolor{verm}{RGB}{214,94,0}
+\definecolor{tint}{RGB}{219,230,242}
 \newcommand{\sffont}{\fontfamily{phv}\selectfont}
 \titleformat{\section}{\sffont\bfseries\normalsize}{}{0pt}{}
 \titleformat{\subsection}{\sffont\bfseries\small}{}{0pt}{}
-\titlespacing*{\section}{0pt}{9pt}{3pt}
-\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{0pt}
-\captionsetup[figure]{name={Fig.}, labelsep=space}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{2}
 \DeclareCaptionLabelFormat{bar}{#1~#2 |}
 \captionsetup{labelformat=bar}
+\captionsetup[figure]{name={Fig.}}
+\captionsetup[table]{name={Table}}
 \renewcommand{\citeleft}{}
 \renewcommand{\citeright}{}
 \makeatletter
 \renewcommand\@biblabel[1]{#1.}
+\newcommand{\inputrows}[1]{\@@input #1 }
 \makeatother
+\newcommand{\symfootnote}[1]{{\renewcommand{\thefootnote}{\fnsymbol{footnote}}\setcounter{footnote}{1}\footnote{#1}}}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -49,29 +66,52 @@
 
 \twocolumn[{
 \begin{flushleft}
-{\sffont\footnotesize\bfseries\color{rulegrey} Article}\\[4pt]
+{\sffont\footnotesize\bfseries\color{rulegrey} Article}\hfill{\sffont\scriptsize\fcolorbox{verm}{white}{\color{verm}\textbf{Open access}}}\\[4pt]
 {\sffont\fontsize{20}{24}\selectfont\bfseries Global optimization of the male testosterone landscape reveals a nonconvex frontier of masculinity\par}
-\vspace{8pt}
-{\sffont\small Alex Fung$^{1,\ast}$, Aryan Bawa$^{1}$, Tyler Long$^{1}$, Adam Svodoba$^{1}$, Xavier Laack$^{1}$, Jeremy Wang$^{1}$, Pranav Akella$^{1}$, Ben Goltz$^{1}$, Mr.~Abbott$^{1}$ \& Nate Abbott$^{1}$\par}
+\vspace{5pt}
+{\sffont\scriptsize\color{rulegrey} Received: 21 May 2026 \textbar{} Accepted: 14 November 2026 \textbar{} Published online: 5 December 2026 \textbar{} \url{https://doi.org/10.0000/t-landscape.2026.0521}\par}
 \vspace{6pt}
+{\sffont\small Alex Fung$^{1,\ast}$, Aryan Bawa$^{1}$, Tyler Long$^{1}$, Adam Svodoba$^{1}$, Xavier Laack$^{1}$, Jeremy Wang$^{1}$, Pranav Akella$^{1}$, Ben Goltz$^{1}$, Mr.~Abbott$^{1}$ \& Nate Abbott$^{1}$\par}
+\vspace{5pt}
 \rule{\textwidth}{0.4pt}
-\vspace{2pt}
+\vspace{1pt}
 
-{\bfseries\small
-Testosterone in men responds to competition\cite{Mazur1992,Booth1989}, partnership and fatherhood\cite{Gray2002,Gettler2011}, voice\cite{Dabbs1999,Puts2006,Puts2012} and the outcome of national elections\cite{Stanton2009}, yet these determinants have only ever been studied one at a time. No study has maximized testosterone jointly over the full space of male phenotypes. Here we formulate total testosterone as an objective over 35 anatomical, behavioural, financial, intellectual and sociopolitical axes, with \Ninteractions{} pairwise interaction terms and \Nparams{} prior-distributed parameters, and solve it to global optimality subject to the hard constraint that the subject treats his wife well. The landscape is nonconvex. Three independent global methods converge on a single optimum, $T(x^*)=\Tstar$\ngE, which is \Tratio{} times the median of a 10,000-man synthetic population and is attained by none of its members. We designate this phenotype \Hto. A convex relaxation of the same landscape misses the optimum by \RelaxGap\ngE. The optimum lies on the partnership constraint, where testosterone is surrendered at a shadow price of \ShadowWife\ngE per point, by design. One axis does not converge under any solver or any prior draw and is reported as unresolved.
+{\sffont\bfseries\small
+Testosterone in men responds to competition\cite{Mazur1992,Booth1989}, partnership and fatherhood\cite{Gray2002,Gettler2011}, voice\cite{Dabbs1999,Puts2006,Puts2012} and the outcome of national elections\cite{Stanton2009}, but these determinants have only been studied one at a time. Here we formulate total testosterone as an objective over 35 anatomical, behavioural, financial, intellectual and sociopolitical axes, with \Ninteractions{} pairwise interactions and \Nparams{} prior-distributed parameters, and search it globally under the hard constraint that the subject treats his wife well. The landscape is nonconvex. Multistart sequential quadratic programming and particle swarm optimization, two distinct search principles, return the same best value, $T(x^*)=\Tstar$\ngE, \Tratio{} times the median of a 10,000-man synthetic population and attained by none of its members. We designate this phenotype \Hto. A man at the population median on every axis scores above \TestPctA\% of the population. Treating one's wife well at 100 rather than 90 costs \ShadowWifeTen\ngE, which is smaller than the uncertainty in the optimum itself. A convex surrogate misses the optimum by \RelaxGap\ngE. One axis does not converge under any solver or prior draw and is reported as unresolved.
 \par}
-\vspace{10pt}
+\vspace{7pt}
+\centering
+\begin{tikzpicture}[node distance=4mm, every node/.style={font=\sffamily\scriptsize, align=center},
+  box/.style={draw=ink, fill=tint, rounded corners=1.5pt, minimum height=9mm, text width=27mm, inner sep=2pt},
+  arr/.style={-{Stealth[length=2mm]}, draw=ink, thick}]
+\node[box] (a) {\textbf{35 axes}\\real units, 39 inputs};
+\node[box, right=of a] (b) {\textbf{\Ninteractions{} interactions}\\signed $\gamma_{ij}$};
+\node[box, right=of b] (c) {\textbf{\Nparams{} priors}\\2,000 draws};
+\node[box, right=of c] (d) {\textbf{5 global solvers}\\+ convex surrogate};
+\node[box, right=of d, draw=verm, fill=white, text width=33mm] (e) {\textbf{one optimum}\\\textit{H.~t.~optimus}, \Tstar\,ngE};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr] (d) -- (e);
+\end{tikzpicture}
+\vspace{8pt}
 \end{flushleft}
 }]
 
 {\renewcommand{\thefootnote}{}\footnotetext{\sffont\scriptsize $^{1}$Dartmouth College, Hanover, NH, USA. $^{\ast}$Corresponding author: Alex Fung.\\
-Author roles: A.F., Chief Executive Officer; A.B., Member of Technical Staff; T.L., Chief Financial Officer; A.S., Chief Operating Officer; X.L., Sustainability; J.W., Chief Technology Officer; P.A., Diversity, Equity and Inclusion.}}
+Author roles: A.F., Chief Executive Officer; A.B., Member of Technical Staff; T.L., Chief Financial Officer; A.S., Chief Operating Officer; X.L., Sustainability; J.W., Chief Technology Officer; P.A., Diversity, Equity and Inclusion; B.G., Head of Research Operations; Mr.~A., Senior Advisor; N.A., Head of Equestrian Affairs.}}
 
-Since the first measurements of the testosterone response to winning and losing\cite{Mazur1992,Booth1989}, the field has accumulated a set of well-characterized single-factor effects. Victory in a chess tournament raises testosterone in the winner relative to the loser\cite{Mazur1992}. Marriage and fatherhood lower it\cite{Gray2002,Gettler2011}. Men with lower-pitched voices have higher circulating testosterone\cite{Dabbs1999} and are perceived as more dominant\cite{Puts2006,Puts2012}. On the night of the 2008 United States presidential election, testosterone in voters for the losing candidate fell while that of the winners held steady\cite{Stanton2009}. Each finding describes one coordinate of a high-dimensional surface. None of them says where the maximum of that surface is.
+Victory in a chess tournament raises testosterone in the winner relative to the loser\cite{Mazur1992}. Marriage and fatherhood lower it\cite{Gray2002,Gettler2011}. Men with lower-pitched voices have higher circulating testosterone\cite{Dabbs1999} and are perceived as more dominant\cite{Puts2006,Puts2012}. On the night of the 2008 United States presidential election, testosterone in voters for the losing candidate fell while that of the winners held steady\cite{Stanton2009}. Each finding describes one coordinate of a high-dimensional surface. None says where the maximum of that surface lies.
 
-The question is not a minor one. If testosterone is a function of many interacting traits, then optimizing any trait alone can move a man away from the global optimum. Chain size is a clear example: its contribution depends on nonchalance (Fig.~\ref{fig:curves}; Extended Data Fig.~1). A man who maximizes one axis at a time is solving a different problem from the one he faces. The correct formulation is joint, constrained and global.
+If testosterone depends on many interacting traits, maximizing any one trait alone can move a man away from the joint optimum. The correct formulation is joint, constrained and global. Here we pose it explicitly: we define total testosterone over 35 axes in real units, specify each response from the literature where it exists and by expert elicitation where it does not\cite{OHagan2006}, couple the axes through \Ninteractions{} interaction terms, place a prior on every parameter, and search for the maximum with five optimization algorithms.
 
-Here we pose that problem explicitly. We define total testosterone $T(x)$ over 35 axes measured in real units, specify the shape of each response from the literature where it exists and by expert elicitation where it does not\cite{OHagan2006}, couple the axes through \Ninteractions{} interaction terms, place a prior on every parameter, and solve for the global maximum with five optimization algorithms. We then ask how robust that maximum is to parameter uncertainty, which axes govern the variance of $T$ in a realistic population, and what the solution costs.
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1a_body.pdf}
+\caption*{\textbf{Fig.~1a | Body.} Contribution $w_i f_i(x_i)$ of axes 1--5 with all other axes at the population median. Line, nominal parameters; dark and light bands, 50\% and 90\% prior intervals from 2,000 draws; dotted line, optimum $x^*_i$. Panel titles give $w_i$. Interaction terms shift these curves when partner axes move (Extended Data Fig.~2).}
+\end{figure*}
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1b_vibe.pdf}
+\caption*{\textbf{Fig.~1b | Vibe.} Axes 6--13, as in Fig.~1a. Axis 11 includes voice pitch, held at the population median.}
+\end{figure*}
 
 \section{A 35-axis testosterone landscape}
 
@@ -80,162 +120,243 @@ We model total testosterone as
 T(x)=T_0+\sum_{i=1}^{35} w_i f_i(x_i)+\sum_{(i,j)\in\mathcal{I}}\gamma_{ij}\,g_{ij}(x_i,x_j),
 \label{eq:T}
 \end{equation}
-where $f_i$ is the response function of axis $i$, $w_i$ its weight and $g_{ij}$ an interaction between axes $i$ and $j$ with strength $\gamma_{ij}$. $T$ is expressed in nanogram-per-decilitre equivalents (ngE). The axes span anatomy (cranial size, penis size, body hair), temperament (chalant--nonchalant, Chud--Chad, jester--soldier, tweaker--chiller, inhibition), voice and speech (loudness with voice pitch, talkativeness, emotional vulnerability, vernacular usage and knowledge), domestic and outdoor competence (riding horses, grilling, cooking, skincare), finance and adornment (driving speed, frugality, chain size, jewellery beyond a watch), intellect (chess while on the toilet, reading papers and fiction, podcasts, general knowledge, grade point average), digital and social life (screen time, friends who are girls, political engagement) and three axes concerning abstinence and status (Methods; Extended Data Table~1).
+where $f_i$ is the response of axis $i$, $w_i$ its weight and $g_{ij}$ an interaction of strength $\gamma_{ij}$, in nanogram-per-decilitre equivalents (ngE). The axes fall into four groups, shown in Fig.~1a (body), Fig.~1b (vibe), Fig.~1c (lifestyle and drip) and Fig.~1d (mind, online and status); functional forms are listed in Methods.
 
-Response shapes were chosen to match the qualitative structure of each trait (Fig.~\ref{fig:curves}). Cranial size follows a skewed bell peaking above the population mean at \XA{}\,cm, with the small-head side falling off more steeply than the large-head side. Penis size follows a sigmoid: small gains at the low end, a steep climb through the middle and saturation at the top. Skincare peaks at two steps per day (moisturizer and SPF) and declines slowly thereafter. Talkativeness peaks at roughly 7,000 words per day, consistent with a strong-and-silent phenotype, and emotional vulnerability peaks at about one disclosure per month, the annual ``love you, man'' regime extended to a monthly cadence. Grade point average follows an inverted U with its maximum at 3.6, a small penalty for a perfect 4.0 and a steep falloff below 2.5. Riding horses is a step function. Frugality is U-shaped, rewarding both the free spender and the Buffett-level saver and penalizing the middle.
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1c_lifestyle.pdf}
+\caption*{\textbf{Fig.~1c | Lifestyle and drip.} Axes 14--20, as in Fig.~1a.}
+\end{figure*}
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1d_mind.pdf}
+\caption*{\textbf{Fig.~1d | Mind, online and status.} Axes 21--35, as in Fig.~1a. Panel 21, win rates of 70\% (solid) and 30\% (dashed); panel 23, war/history and romantasy; panel 32, own side won and lost. Panel 33 is unresolved: its weight has prior mean zero.}
+\end{figure*}
 
-Several shapes are anchored in the literature. The chess response is conditioned on recent win rate: testosterone rises with rating in a winning player and falls with it in a losing one\cite{Mazur1992}. Voice pitch enters with a negative slope\cite{Dabbs1999,Puts2006}. Treatment of one's wife carries a small negative weight, following longitudinal evidence that partnered and parenting men have lower testosterone\cite{Gray2002,Gettler2011}. Political engagement is weighted slightly positive if one's side won the most recent election and strongly negative if it lost\cite{Stanton2009}; with a symmetric prior on the outcome the expected value is negative. The driving-speed response is an inverted U centred at 9\,mph over the limit. Supraphysiological testosterone does not detectably increase aggressive simulated driving\cite{Ellingrod1997}, so we treat the speed optimum as behavioural rather than endocrine. The gooner--semen-retention axis assigns the gooner extreme the single lowest value in the model, $\Gooner$\ngE, and rises towards retention with a narrow spike at 70, representing the day-7 abstinence peak\cite{Jiang2003}.\footnote{Ref.~\citen{Jiang2003} was retracted in December 2021 after the same data were found to have been published previously. We retain the spike because it is part of the pre-specified model, and we examine its influence on the solution under Robustness. We report it as a caution about citation integrity: a retracted finding can remain in a model after its source has been withdrawn.}
+Cranial size follows a skewed bell peaking above the population mean, falling off more steeply on the small-head side (Fig.~1a). Penis size follows a sigmoid that saturates at the top. Skincare peaks at two steps per day (moisturiser and SPF). Talkativeness peaks near 7,000 words per day, and emotional vulnerability near one disclosure per month (Fig.~1b). Grade point average peaks at 3.6, with a small penalty for a perfect 4.0 and a steep falloff below 2.5. Riding horses is a step function, and frugality is U-shaped, rewarding both the free spender and the Buffett-level saver (Fig.~1c).
 
-\section{Interactions and the failure of independence}
+Several shapes are anchored in the literature. The chess response is conditioned on recent win rate: testosterone rises with rating in a winning player and falls with it in a losing one\cite{Mazur1992}. Voice pitch enters with a negative slope\cite{Dabbs1999,Puts2006}. Treatment of one's wife carries a small negative weight, following longitudinal evidence that partnered and parenting men have lower testosterone\cite{Gray2002,Gettler2011}. Political engagement is weighted slightly positive if one's side won the last election and strongly negative if it lost\cite{Stanton2009}. Supraphysiological testosterone does not detectably increase aggressive simulated driving\cite{Ellingrod1997}, so we treat the driving-speed optimum (9\,mph over the limit) as behavioural rather than endocrine. The gooner extreme of axis 35 carries the lowest value in the model, $\Gooner$\ngE, and the response rises towards retention with a narrow spike at 70, the day-7 abstinence peak\cite{Jiang2003}\textsuperscript{,}\symfootnote{Ref.~\citen{Jiang2003} was retracted on 10 December 2021 because its data had been published previously. We retain the spike because it is part of the pre-specified model and report how far it propagates into the solution (Robustness). It is a caution about citation integrity: a retracted finding can remain in a model after its source has been withdrawn.} (Fig.~1d).
 
-The axes are not independent, either in their effects or in their distribution. We implement \Ninteractions{} interaction terms (Extended Data Fig.~1). Six are pre-specified: chain size pays off only when worn nonchalantly and is penalized when worn chalantly; screen time and slang usage multiply each other's penalty; trimming body hair preserves most of the body-hair bonus whereas a full shave eliminates it; a quiet speaker with a deep voice receives a joint bonus; grilling and cooking together earn a breadth bonus; and chain and jewellery share a quadratic drip budget. Five more were added after elicitation: skincare is legitimized by high baseline Chad; disclosure at high word counts compounds; speed is tolerated only in the chiller regime; podcast exposure during screen time is counted twice; and an equestrian who also grills receives a ranch-synergy bonus. The synthetic population is likewise drawn with dependence, through a Gaussian copula\cite{Nelsen2006} with 24 specified rank correlations (Methods).
+\setcounter{figure}{1}
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig2_nonconvexity.pdf}
+\caption{\textbf{The landscape is nonconvex.} \textbf{a}, $T$ over chain size and nonchalance, all other axes at $x^*$. Dashed line, nonchalance that maximizes $T$ for each chain size (the interaction ridge); star, $x^*$. \textbf{b}, $T$ along frugality, other axes at $x^*$. Blue, endpoint of a single SQP run from the population median; vermilion, global optimum.}
+\label{fig:nonconvex}
+\end{figure*}
+
+\section{Interactions}
+
+The axes are not independent in their effects or in their distribution (Extended Data Fig.~2). Six interactions are pre-specified: a chain pays off only when worn nonchalantly; screen time and slang usage multiply each other's penalty; trimming body hair preserves most of its bonus whereas a full shave removes it; a quiet speaker with a deep voice receives a joint bonus; grilling and cooking together earn a breadth bonus; and chain and jewellery share a quadratic drip budget. Five more were added after elicitation: skincare legitimised by high Chad, compounding disclosure at high word counts, speed tolerated only in the chiller regime, podcasts during screen time counted twice, and a ranch synergy between horses and grilling. The synthetic population is drawn with dependence through a Gaussian copula\cite{Nelsen2006}.
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig3_solver_comparison.pdf}
+\caption{\textbf{Two search principles agree on one optimum; a convex surrogate does not reach it.} \textbf{a}, Best objective found against model evaluations. Dotted line, $T(x^*)$; dashed line, true objective at the convex-surrogate solution. \textbf{b}, Objective at each method's returned solution, with wall-clock time (grey). Grey tick, the surrogate's own predicted maximum.}
+\label{fig:solvers}
+\end{figure*}
 
 \section{The landscape is nonconvex}
 
-Equation~(\ref{eq:T}) is not concave. Skewed bells, sigmoids, a step, two cliffs (full tweaker and terminally online), a U-shaped frugality response and a narrow retention spike each introduce local optima, flat regions or both, and the bilinear interactions add saddle structure. The landscape therefore has multiple local maxima. Starting from the population median, a single run of a sequential quadratic programming solver stops at $T=\LocalT$\ngE, \LocalGap\ngE below the global optimum, with a savings rate of \LocalFrug\%: it settles on the near arm of the frugality U, the low-savings end, and does not cross the trough to the far arm. The flat shoulders of the horse step and the retention spike create the same difficulty: a solver started away from them sees almost no gradient. Any method that relies on local curvature finds a local optimum, not the global one. The problem requires global optimization.
+Skewed bells, sigmoids, a step, two cliffs (full tweaker and terminally online), a U-shaped frugality response, a narrow retention spike and bilinear interactions make equation~(\ref{eq:T}) nonconvex. Figure~\ref{fig:nonconvex}a shows the chain--nonchalance plane with all other axes at $x^*$: the interaction bends the optimum into a ridge, along which a larger chain requires more nonchalance. Figure~\ref{fig:nonconvex}b shows the frugality slice. A single run of sequential quadratic programming (SQP) started at the population median stops at $T=\LocalT$\ngE with a savings rate of \LocalFrug\%, on the near arm of the U, \LocalGap\ngE below the optimum; it does not cross the trough. The flat shoulders of the horse step and the retention spike pose the same difficulty. Local curvature finds a local optimum. The problem requires global search.
 
-\section{Global solution}
 
-We maximized $T$ over the 37 decision variables (35 axes plus voice pitch and chess win rate), with box bounds and the hard constraint $x_{31}\geq 90$, using GlobalSearch\cite{Ugray2007} and MultiStart with an SQP local solver as primary methods and a genetic algorithm\cite{Holland1975}, particle swarm optimization\cite{Kennedy1995} and radial-basis-function surrogate optimization\cite{Gutmann2001,Regis2007} as comparators (Fig.~\ref{fig:solvers}; Extended Data Table~2). The categorical genre input was enumerated, and the election outcome was integrated out under its prior.
+\section{Global search}
 
-GlobalSearch, MultiStart and particle swarm optimization converge on the same maximum, $T(x^*)=\Tstar$\ngE, to the reported precision. GlobalSearch reached it in \SecGS{}\,s and MultiStart in \SecMS{}\,s. Particle swarm optimization reached it fastest, in \SecPSO{}\,s, using the fewest model evaluations of the three. The genetic algorithm stopped at \TGA\ngE, a gap of \GapGA\ngE. Surrogate optimization, limited to 1,500 evaluations because its per-evaluation cost scales with dimension, reached \TSO\ngE after \SecSO{}\,s. Agreement among three methods based on different principles (scatter search, uniform multistart and swarm dynamics) is the main evidence that $x^*$ is the global optimum and not a well-populated local one.
+We maximized $T$ over 37 decision variables (35 axes plus voice pitch and chess win rate), with box bounds and the hard constraint $x_{31}\geq 90$, using GlobalSearch\cite{Ugray2007} and MultiStart, both with an SQP local solver, and compared a genetic algorithm\cite{Holland1975}, particle swarm optimization\cite{Kennedy1995} and radial-basis-function surrogate optimization\cite{Gutmann2001,Regis2007} (Fig.~\ref{fig:solvers}; Extended Data Table~2). GlobalSearch, MultiStart and particle swarm optimization return the same best value, $T(x^*)=\Tstar$\ngE. GlobalSearch and MultiStart share their local solver, so the agreement rests on two distinct principles, multistart SQP and swarm dynamics. No method certifies global optimality; $x^*$ is the best value found by every method that converged. The genetic algorithm stopped \GapGA\ngE short, and surrogate optimization, limited to 1,500 evaluations, \GapSO\ngE short.
 
-As a baseline we fitted a concave quadratic surrogate to $T$ over the synthetic population ($R^2=\RelaxRsq$ before and \RelaxRsqC{} after projection onto the concave cone, which removed \RelaxNpos{} positive curvature directions) and maximized it as a convex quadratic program. The relaxation predicts a maximum of \RelaxQ\ngE. Its maximizer scores \RelaxT\ngE on the true landscape, \RelaxGap\ngE (\RelaxGapPct\%) below the global optimum. The relaxation is fast and gives a lower bound on the optimum. It does not give the optimum itself, because a concave model cannot represent a step, a cliff or a spike.
+The solution is largely a corner: \Ncorner{} of the 35 axes are optimal at a bound of their range, including axis 31 at its constraint. As a baseline we maximized a concave quadratic surrogate of $T$ fitted over the synthetic population as a convex quadratic program. Its maximizer, evaluated on the true landscape, scores \RelaxT\ngE, a feasible lower bound \RelaxGap\ngE (\RelaxGapPct\%) below $T(x^*)$. A concave model cannot represent a step, a cliff or a spike.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{../figures/fig1_response_curves.pdf}
-\caption{\textbf{Per-axis response curves of the testosterone landscape.} Contribution $w_i f_i(x_i)$ of each of the 35 axes, with all other axes held at the population median. Solid line, nominal parameters; dark and light bands, 50\% and 90\% prior intervals from 2,000 parameter draws; dotted vertical line, global optimum $x^*_i$. Panel 21 shows win rates of 70\% (solid) and 30\% (dashed); panel 23, war/history and romantasy; panel 32, own side won and lost. Panel 33 is unresolved: its weight has prior mean zero and its band is symmetric about zero. Talkativeness (panel 12) is shown on a logarithmic axis.}
-\label{fig:curves}
-\end{figure*}
 
 \section{\textit{Homo testosteronicus optimus}}
 
-The global optimum defines a single phenotype, which we call \Hto{} (Fig.~\ref{fig:radar}; Extended Data Table~3). He has a head circumference of \XA{}\,cm and the largest penis size the model allows. He has full body hair and does not shave it. He follows a two-step skincare routine. His nonchalance is \XF{}, above the single-axis peak of 80, because the chain interaction pulls it upwards. He is a full Chad and a soldier at \XH{} on the jester--soldier axis, which leaves room for one good joke. He is a full chiller with inhibition at \XJ{}. He speaks quietly at a pitch of \XAJ{}\,Hz, says \XL{} words a day and makes one emotional disclosure a month. He rides horses. He grills seven times a week and cooks every meal, and the grilling--cooking interaction makes the two complementary. He drives \XQ{}\,mph over the limit. He saves \XR\% of his income, at the far arm of the frugality U. He wears a \XS{}\,mm chain and no other jewellery. He plays chess on the toilet at a rating of \XU{} and wins every game. He reads \XV{} papers a month. He listens to \XX{}\,h of podcasts a day, the response peak. He has a general-knowledge score of \XY{} and a GPA of \XZ, the gentleman's A-minus. He uses slang at \XAA{} terms per 100 words but knows all of it, spends no time online, has \XAD{} friends who are girls, scores 90 on treating his wife well and spends no hours on politics. He is a volcel. On the retention axis he sits at \XAI, on the day-7 spike.
+The optimum defines a single phenotype, \Hto{} (Fig.~\ref{fig:profile}; Table~\ref{tab:spec}; full list with near-optimal ranges in Extended Data Table~3). He is a full Chad and a full chiller, rides horses, grills daily, saves at the far arm of the frugality U and wears one modest chain. Several optima are flat. Penis size is within 1\ngE of the optimum anywhere from \NearPenisLo{} to \NearPenisHi\,cm, and fiction volume anywhere from \NearFictionLo{} to \NearFictionHi{} books per year, whereas chain size is confined to \NearChainLo--\NearChainHi\,mm.
 
-None of the 10,000 synthetic men reaches this optimum (Fig.~\ref{fig:population}). The population median is \Tmed\ngE, the 95th percentile is \Tpninetyfive\ngE and the highest-scoring synthetic man reaches \Tpopmax\ngE. The optimum lies \Tz{} population standard deviations above the mean. \Hto{} is therefore a constructed reference point: the population is distributed far below it. A related result concerns the median. The man who sits at the population median on every axis scores \TestTA\ngE, which places him above \TestPctA\% of the population, well above the median score. Most real men are extreme on at least one penalized axis. Being average on all of them at once is itself uncommon.
-
-\begin{figure}[t]
+\begin{table}[!htbp]
 \centering
-\includegraphics[width=\columnwidth]{../figures/fig2_radar_optimum.pdf}
-\caption{\textbf{\Hto.} Global optimum $x^*$ (vermilion) against the population median (grey), each axis scaled to its range (talkativeness on a log scale). Axis 33 (dotted spoke) is unresolved and has no optimum value.}
-\label{fig:radar}
+\caption{\textbf{Specification of \Hto.}}
+\label{tab:spec}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Trait & Optimal value\\
+\midrule
+\inputrows{generated/spec_table.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\columnwidth]{../figures/fig4_optimum_profile.pdf}
+\caption{\textbf{\Hto.} Optimum $x^*$ (vermilion) and population median (grey) on each axis, as a fraction of its range (talkativeness on a log scale), grouped as in Fig.~1. Axis 33 has no optimum.}
+\label{fig:profile}
+\end{figure}
+
+\section{The median man is not average}
+
+None of the 10,000 synthetic men reaches $T(x^*)$ (Fig.~\ref{fig:population}); the highest scores \Tpopmax\ngE and the median \Tmed\ngE. The man at the population median on every axis (axis 31 held at 90) scores \TestTA\ngE, above \TestPctA\% of the population. The marginals are wide and several responses have penalty cliffs (full tweaker, terminally online, gooner), so many synthetic men fall far on at least one penalized axis. Being average on all axes at once is uncommon, and scores well.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig5_population.pdf}
+\caption{\textbf{The population lies far below the optimum.} $T$ across 10,000 synthetic men (histogram and kernel density). Blue dashed, the all-median man; vermilion, $T(x^*)$.}
+\label{fig:population}
 \end{figure}
 
 \section{The partnership constraint}
 
-The optimum lies exactly on the constraint $x_{31}=90$. The fmincon Lagrange multiplier on this bound is \ShadowWife\ngE per point, so raising treatment of one's wife from 90 to 100 would cost \ShadowWifeTen\ngE. This cost is deliberate. Axis 31 is excluded from the trade-offs available to the optimizer: an unconstrained solver would lower it, so we bound it. The resulting loss is small relative to $T(x^*)$, and we accept it. A model that permitted that trade would score higher. It would not be correct.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{../figures/fig3_solver_comparison.pdf}
-\caption{\textbf{Global solvers converge on a single optimum; a convex relaxation does not.} \textbf{a}, Best objective found against model evaluations for GlobalSearch, MultiStart, the genetic algorithm (ga), particle swarm optimization and surrogate optimization. Dotted line, $T(x^*)$; dashed line, true objective at the convex-relaxation solution. \textbf{b}, Final objective by method; grey tick marks the relaxation's own predicted maximum. \textbf{c}, Final objective against wall-clock time.}
-\label{fig:solvers}
-\end{figure*}
+The optimum lies on $x_{31}=90$. The bound multiplier is \ShadowWife\ngE per point, so treating one's wife well at 100 rather than 90 costs \ShadowWifeTen\ngE, \WifeCostPct\% of $T(x^*)$. The 90\% prior interval of the optimum is \MCwidth\ngE wide (next section). The cost of the constraint is therefore smaller than the uncertainty in the optimum itself. It is paid by design: axis 31 is excluded from the trade-offs available to the optimizer.
 
 \section{Robustness to parameter uncertainty}
 
-All \Nparams{} curve and interaction parameters carry priors: Normal for peak locations, log-normal for widths, slopes and weights, and Beta for bounded quantities (Extended Data Table~1; Extended Data Fig.~4). We drew \MCn{} parameter sets and re-solved the optimum for each (Extended Data Fig.~2). The optimal value has a 90\% interval of \MCTlo--\MCThi\ngE (median \MCTmed\ngE). Its centre lies above the nominal $T(x^*)$, as expected: the maximum of a function is convex in its parameters, so uncertainty raises the expected optimum (Jensen's inequality), and the log-normal weight priors have means above their medians. The qualitative phenotype is stable. The partnership constraint is active in \MCwife\% of draws, riding horses is selected in \MChorses\%, the far arm of the frugality U is chosen in \MCfrugHigh\% and the retention optimum lies on the day-7 spike in \MCspike\%. That last figure measures how far a retracted finding has propagated into the solution: it reproduces in most draws because we placed it in the prior. Across draws, the global start and four random restarts reached the same best value in \MCagree\% of local solves.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{../figures/fig4_population.pdf}
-\caption{\textbf{The synthetic population lies far below the optimum.} Distribution of $T(x)$ across 10,000 synthetic men sampled through a Gaussian copula (histogram and kernel density). Dotted lines mark the median and the 99th and 99.9th percentiles; vermilion line marks $T(x^*)$.}
-\label{fig:population}
-\end{figure}
+All \Nparams{} parameters carry priors (Extended Data Table~1; Extended Data Fig.~5). We drew \MCn{} parameter sets and re-solved the optimum for each (Extended Data Fig.~3). The optimum has a 90\% interval of \MCTlo--\MCThi\ngE (median \MCTmed\ngE). Its centre lies above the nominal $T(x^*)$ for two reasons. $T$ is affine in the weights $w_i$ and $\gamma_{ij}$, so the maximum over $x$ is convex in them and, by Jensen's inequality, their uncertainty raises the expected optimum; and the log-normal weight priors have means above their medians. The phenotype is stable: the partnership constraint is active in \MCwife\% of draws, horses are selected in \MChorses\%, the far arm of the frugality U in \MCfrugHigh\% and the retention spike in \MCspike\%. The last figure measures how far a retracted finding propagates. For each draw we ran SQP from the nominal optimum and from four random starts; in \MCagree\% of these five runs, the run reached that draw's best value.
 
 \section{Which axes matter}
 
-To identify which axes drive the variance of $T$ in a realistic population we computed first-order and total-effect Sobol indices\cite{Sobol2001,Saltelli2010,Jansen1999} with \SobolN{} model evaluations (Extended Data Fig.~3). The five axes with the largest total effect are \SobolAxisA{} ($S_T=\SobolSTA$), \SobolAxisB{} (\SobolSTB), \SobolAxisC{} (\SobolSTC), \SobolAxisD{} (\SobolSTD) and \SobolAxisE{} (\SobolSTE). First-order indices sum to \SobolSumSone; the remainder of the variance comes from interactions. The ordering differs from the ordering of the weights $w_i$, because an axis's contribution to population variance depends on both its weight and how much it varies in the population. Axis 33 has a nominal index of \SobolStance, which follows from its zero nominal weight. This index should not be read as evidence that axis 33 has no effect.
+The gooner--retention axis explains the most variance in $T$ across the population (total Sobol index $S_T=\SobolSTA$; Extended Data Fig.~4), followed by \SobolAxisB{} (\SobolSTB) and \SobolAxisC{}. First-order indices sum to \SobolSumSone; interactions account for the remainder. An axis's share of variance depends on its weight and on its spread in the population, so the ordering differs from that of $w_i$. Axis 33 has a nominal index of \SobolStance, a consequence of its zero nominal weight and not evidence of no effect.
 
 \section{An unresolved axis}
 
-Axis 33 (pro-life to pro-choice) is included in the model and accepted as an input. Its weight has prior mean zero and a standard deviation of 40\ngE per half-range, larger than most resolved weights. At nominal parameters the objective is flat along this axis, and each solver returns a different value: \XstanceGS{} for GlobalSearch, \XstanceMS{} for MultiStart, \XstanceGA{} for the genetic algorithm, \XstancePSO{} for particle swarm optimization and \XstanceSO{} for surrogate optimization. Under parameter uncertainty, each draw sends the axis to whichever boundary the sign of its sampled weight favours: \MCstanceLow\% of draws end near 0, \MCstanceHigh\% near 100 and \MCstanceMid\% in between, with a standard deviation of \MCstanceSD{} points. The data contain no information that would move this posterior away from zero, and the model does not supply any. We report the axis as unresolved and draw no conclusion from it.
+Axis 33 (pro-life to pro-choice) is accepted as an input. Its weight has prior mean zero and standard deviation 40\ngE per half-range. At nominal parameters the objective is flat along it, and each solver returns a different value (Fig.~\ref{fig:axis33}). Under parameter uncertainty each draw sends the axis to the boundary favoured by the sign of its sampled weight: \MCstanceLow\% near 0 and \MCstanceHigh\% near 100. The model contains no information that would move this posterior from zero. We report the axis as unresolved and draw no conclusion.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig6_axis33.pdf}
+\caption{\textbf{Axis 33 does not converge.} Value returned by each solver at nominal parameters.}
+\label{fig:axis33}
+\end{figure}
 
 \section{Limitations}
 
-Five limitations apply. First, axis 33 does not converge, as described above. Second, most response shapes are expert-elicited priors (EEP in Extended Data Table~1) and not empirical estimates; only the chess\cite{Mazur1992}, voice\cite{Dabbs1999,Puts2006,Puts2012}, partnership\cite{Gray2002,Gettler2011}, election\cite{Stanton2009} and driving\cite{Ellingrod1997} responses have a literature anchor, and for most of these the literature fixes only the sign or direction. Third, the retention spike rests on a single study that has since been retracted\cite{Jiang2003}; it propagates to the optimum in \MCspike\% of prior draws, and its removal would move $x^*_{35}$ to the upper bound. Fourth, the population consists of $n=10{,}000$ synthetic subjects drawn from assumed marginals and an assumed copula. It has not been calibrated against measured serum testosterone, and ngE are model units. Fifth, the reading-fiction axis is flat in volume above a few books a year, so the optimal volume is weakly identified along a ridge; only the genre is determined. We note also that Sobol indices were computed under independent inputs, as the variance decomposition requires, whereas the population itself is correlated.
+First, axis 33 does not converge. Second, most response shapes are expert-elicited priors (EEP, Extended Data Table~1); only the chess\cite{Mazur1992}, voice\cite{Dabbs1999,Puts2006,Puts2012}, partnership\cite{Gray2002,Gettler2011}, election\cite{Stanton2009} and driving\cite{Ellingrod1997} responses have a literature anchor, and that literature mostly fixes a sign. Third, the retention spike rests on a single retracted study\cite{Jiang2003}; without it $x^*_{35}$ moves to the upper bound. Fourth, \Ncorner{} axes are optimal at a bound, so for those axes the optimum is set by the chosen ranges as much as by the response shapes. Fifth, the 10,000 subjects are synthetic, drawn from assumed marginals and copula, and ngE are model units. Sixth, several optima are flat (penis size, fiction volume) and are weakly identified. Sobol indices assume independent inputs; the population does not.
 
 \section{Outlook}
 
-Earlier work established the sign of individual testosterone effects one axis at a time. We have shown that, once those effects are combined, the joint problem is nonconvex and has a single global optimum. That optimum can be computed, is stable across priors, is not attained by any member of a realistic population and pays a fixed, small cost for treating one's wife well. We designate it \Hto. The model, data and an interactive implementation are public, and the parameters are open to empirical revision.
+Combined, the single-axis effects form a nonconvex problem with a well-defined best solution. That solution is stable across priors, attained by no member of a realistic population, and pays a small, fixed cost for treating one's wife well. The model, data and an interactive implementation are public, and the parameters are open to empirical revision.
 
+\FloatBarrier
 \section*{Methods}
 \small
 
 \subsection*{Model specification}
-Inputs form a 39-component vector: 35 axes plus four auxiliary inputs (voice pitch for axis 11, recent chess win rate for axis 21, fiction genre for axis 23 and the outcome of the last election for axis 32). Units and ranges are given in Extended Data Table~3. Response functions use three primitives: a split-normal bell $b(x;\mu,\sigma_L,\sigma_R)=\exp[-\tfrac12((x-\mu)/\sigma)^2]$ with $\sigma=\sigma_L$ for $x<\mu$ and $\sigma_R$ otherwise; a logistic $s(x;x_0,k)=[1+e^{-(x-x_0)/k}]^{-1}$; and saturating exponentials. Axis-specific forms are as follows. Cranial size, skincare, nonchalance, talkativeness (on $\log_{10}$ words), vulnerability, vernacular usage and friends who are girls are split-normal bells. Soldier, chain size and driving speed are symmetric bells. Penis size is logistic. Body hair, Chad, general knowledge, reading papers, grilling and cooking are linear. Tweaker--chiller is linear plus a logistic cliff. Inhibition is a bell minus a logistic penalty above 92. GPA is a split bell minus a logistic falloff below 2.5. Riding horses is a logistic step of width 0.02. Frugality is the quadratic $((x/80-m)/(1-m))^2$. Jewellery is flat at zero pieces and decays exponentially thereafter. Chess is $((r-r_0)/50)((e-400)/2400)$ for win rate $r$ and Elo rating $e$. Being online is linear plus a logistic cliff at 12\,h. Volcel is a normalized concave exponential. Retention is a normalized concave exponential from $-1$ plus a Gaussian spike. Treatment of one's wife and political hours are linear. Axis 33 is linear with weight $w_{33}$. The full specification is \texttt{matlab/tt\_model.m}, mirrored line by line in \texttt{docs/js/model.js}.
+Inputs form a 39-component vector: the 35 axes plus voice pitch (axis 11), chess win rate (21), fiction genre (23) and last election outcome (32). Response functions use a split-normal bell $b(x;\mu,\sigma_L,\sigma_R)=\exp[-\tfrac12((x-\mu)/\sigma)^2]$, with $\sigma=\sigma_L$ for $x<\mu$ and $\sigma_R$ otherwise, a logistic $s(x;x_0,k)=[1+e^{-(x-x_0)/k}]^{-1}$ and saturating exponentials (Table~\ref{tab:forms}). The code is \texttt{matlab/tt\_model.m}, mirrored line by line in \texttt{docs/js/model.js}.
+
+\begin{table*}[!tbp]
+\centering
+\caption{\textbf{Functional forms.} $b$, split-normal bell; $s$, logistic; $\ell$, saturation scale; $\hat u$, normalized saturating exponential. Parameter names as in Extended Data Table~1; every axis also has a weight $w_i$.}
+\label{tab:forms}
+\scriptsize
+\begin{tabular}{@{}r l l l @{\hspace{14pt}} r l l l@{}}
+\toprule
+Axis & Name & Form $f_i$ & Parameters & Axis & Name & Form $f_i$ & Parameters\\
+\midrule
+1 & Cranial size & $b(x)$ & mu1, sL1, sR1 & 19 & Chain size & $b(x)$, symmetric & mu19, s19\\
+2 & Penis size & $s(x;x_0,k)$ & x02, k2 & 20 & Jewellery & $\exp(-\max(x-0.25,0)/\ell)$ & l20\\
+3 & Body hair & $x/100$ & -- & 21 & Toilet chess & $\frac{r-r_0}{50}\cdot\frac{e-400}{2400}$ & wr21\\
+4 & Shaving & $-x/100$ & -- & 22 & Papers & $x/30$ & --\\
+5 & Skincare & $b(x)$ & mu5, sL5, sR5 & 23 & Fiction & $g_{\mathrm{genre}}\,s(x;2,0.5)$ & gen1--gen6\\
+6 & Nonchalance & $b(x)$ & mu6, sL6, sR6 & 24 & Podcasts & $b(x)-q\max(x-3,0)$ & mu24, s24, q24\\
+7 & Chad & $x/100$ & -- & 25 & General knowledge & $x/100$ & --\\
+8 & Soldier & $b(x)$, symmetric & mu8, s8 & 26 & GPA & $b(x)-f[1-s(x;2.5,0.12)]$ & mu26, sL26, sR26, f26\\
+9 & Chiller & $0.2+0.8x/100-c[1-s(x;x_c,k)]$ & xc9, k9, c9 & 27 & Vernacular usage & $b(x)$ & mu27, sL27, sR27\\
+10 & Inhibition & $b(x)-p\,s(x;92,2)$ & mu10, s10, p10 & 28 & Vernacular knowledge & $1-e^{-x/\ell}$ & l28\\
+11 & Loudness, pitch & $-x/100+(w_p/w_{11})(180-f_0)/95$ & wp11 & 29 & Being online & $-[0.4x/16+s(x;x_c,k)]$ & xc29, k29\\
+12 & Talkativeness & $b(\log_{10}x)$ & mu12, sL12, sR12 & 30 & Friends who are girls & $b(x)$ & mu30, sL30, sR30\\
+13 & Vulnerability & $b(x)$ & mu13, sL13, sR13 & 31 & Treats wife well & $-x/100$; $x\geq90$ & --\\
+14 & Rides horses & $s(x;0.5,0.02)$ & -- & 32 & Politics & $\frac{h}{40}[o\,p_+-(1-o)p_-]$ & pos32, neg32, pwin\\
+15 & Grilling & $x/7$ & -- & 33 & Pro-life--pro-choice & $(x-50)/50$ & $w_{33}\sim\mathcal{N}(0,40)$\\
+16 & Cooking & $x/21$ & -- & 34 & Incel--volcel & $\hat u(x)$ & l34\\
+17 & Driving speed & $b(x)$, symmetric & mu17, s17 & 35 & Gooner--retention & $-1+1.6\,\hat{u}(x)+a\,e^{-\frac12((x-\mu)/\sigma)^2}$ & l35, a35, mu35, s35\\
+18 & Frugality & $((x/80-m)/(1-m))^2$ & m18 & & & & \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection*{Interactions}
-Interaction terms are products or bounded compositions of normalized inputs (\texttt{tt\_model.m}): body hair $\times$ a logistic in shaving (midpoint 75, so that trimming at 50 preserves most of the bonus); chain $\times$ centred nonchalance; screen time $\times$ slang usage; quietness $\times$ low pitch; grilling $\times$ cooking; a squared hinge on chain-equivalents plus jewellery above a budget $b_6$; Chad $\times$ a bell in skincare at two steps; log word count $\times$ disclosures; positive speed $\times$ tweaker; podcasts $\times$ screen time; and the horse step $\times$ grilling.
+Interaction terms are products or bounded compositions of normalized inputs: body hair $\times$ a logistic in shaving (midpoint 75, so trimming at 50 preserves most of the bonus); chain $\times$ centred nonchalance; screen time $\times$ slang usage; quietness $\times$ low pitch; grilling $\times$ cooking; a squared hinge on chain-equivalents plus one third of jewellery pieces above a budget $b_6$; Chad $\times$ a bell in skincare at two steps; log word count $\times$ disclosures; positive speed $\times$ tweaker; podcasts $\times$ screen time; and the horse step $\times$ grilling.
 
 \subsection*{Priors}
-Each parameter has an independent prior (Extended Data Table~1): $\mathcal{N}(\mu,\sigma)$ for locations, $\log\mathcal{N}(\ln m,\sigma)$ for positive scales and weights (median $m$), and Beta for quantities on $[0,1]$. The nominal model uses prior medians (Beta means). The baseline $T_0$ has a Normal prior. The weight of axis 33 is $\mathcal{N}(0,40)$. Priors without a literature anchor were set by structured elicitation\cite{OHagan2006} among the authors.
+Each parameter has an independent prior (Extended Data Table~1): Normal for locations, log-normal (median $m$) for positive scales and weights, Beta for quantities on $[0,1]$. Nominal values are prior medians (Beta means). The weight of axis 33 is $\mathcal{N}(0,40)$. Priors without a literature anchor were set by structured elicitation\cite{OHagan2006}.
 
 \subsection*{Synthetic population}
-We sampled 10,000 men through a Gaussian copula\cite{Nelsen2006} (\texttt{copularnd}) with a $39\times39$ correlation matrix assembled from 24 specified pairwise correlations (for example screen time with slang usage, 0.45; chain with jewellery, 0.55; screen time with retention, $-0.35$) and projected to the nearest positive-definite correlation matrix by eigenvalue clipping. Continuous marginals are scaled Beta distributions on each axis's range. Riding horses is Bernoulli(0.06), genre is categorical and the election outcome is Bernoulli(0.5), all thresholded from the same copula uniforms. Percentiles reported on the website are the fraction of this population with strictly lower $T$.
+We sampled 10,000 men through a Gaussian copula (\texttt{copularnd}) with 24 specified pairwise correlations (for example screen time with slang usage, 0.45; chain with jewellery, 0.55), projected to the nearest positive-definite correlation matrix. Continuous marginals are scaled Beta distributions. Riding horses is Bernoulli(0.06), genre categorical and election outcome Bernoulli(0.5), thresholded from the same copula uniforms. Percentiles are the fraction of this population with strictly lower $T$.
 
 \subsection*{Optimization}
-The objective $-T$ was minimized over 37 continuous decision variables with box bounds and $x_{31}\geq90$. The horse input was relaxed to $[0,1]$ through its logistic step. Genre was enumerated, and the election outcome was replaced by its prior expectation $p_{\mathrm{win}}$, which makes axis 32 linear in political hours. fmincon (SQP) used central finite-difference gradients, all $2\times37+1$ points evaluated in a single vectorized model call. GlobalSearch used 4,000 trial points with 400 stage-one points; MultiStart used 300 uniform starts. ga used a population of 300 for up to 600 generations, particleswarm a swarm of 300 for up to 2,000 iterations (both vectorized), and surrogateopt a budget of 1,500 evaluations. Every evaluation was logged to construct best-so-far traces (Fig.~\ref{fig:solvers}a). The reported $x^*$ is the GlobalSearch solution polished by fmincon, from which the bound multiplier on $x_{31}$ gives the shadow price. Each solver used its own fixed seed.
+$-T$ was minimized over 37 continuous variables with box bounds and $x_{31}\geq90$; the horse input was relaxed to $[0,1]$ through its logistic step, genre was enumerated and the election outcome replaced by $p_{\mathrm{win}}$. fmincon (SQP) used central finite-difference gradients evaluated in one vectorized call. GlobalSearch used 4,000 trial points (400 in stage one) and took \SecGS\,s; MultiStart used 300 uniform starts (\SecMS\,s); ga a population of 300 for up to 600 generations (\SecGA\,s); particleswarm a swarm of 300 (\SecPSO\,s); surrogateopt 1,500 evaluations (\SecSO\,s). Every evaluation was logged for the convergence traces. $x^*$ is the GlobalSearch solution polished by fmincon, whose bound multiplier on $x_{31}$ gives the shadow price. A bound is counted as active when $x^*_i$ lies within $10^{-4}$ of the axis range of it.
 
-\subsection*{Convex relaxation}
-We fitted a full quadratic in standardized inputs (741 coefficients) to $T$ over the population decision vectors by minimum-norm least squares, projected the Hessian onto the negative-semidefinite cone by eigenvalue clipping, refitted the linear terms with the curvature held fixed, and maximized the resulting concave quadratic over the feasible box with quadprog. The reported gap is $T(x^*)-T(x_{\mathrm{relax}})$, both evaluated on the true landscape.
+\subsection*{Convex surrogate}
+A full quadratic in standardized inputs (741 coefficients) was fitted to $T$ over the population decision vectors by minimum-norm least squares ($R^2=\RelaxRsq$), its Hessian projected onto the negative-semidefinite cone (removing \RelaxNpos{} positive-curvature directions; $R^2=\RelaxRsqC$ after refitting the linear terms), and the concave quadratic maximized over the feasible box with quadprog. Its own predicted maximum is \RelaxQ\ngE.
 
-\subsection*{Monte Carlo re-optimization}
-For each of 2,000 prior draws we ran fmincon from the nominal optimum and from four uniform random starts, kept the best solution, set the genre to the draw's highest-scoring genre and integrated the election outcome under the draw's $p_{\mathrm{win}}$. Runtime was \MCsec\,s.
+\subsection*{Monte Carlo re-optimization and sensitivity}
+For each of 2,000 prior draws, fmincon was run from the nominal optimum and four uniform random starts, the genre set to the draw's best and the election integrated under the draw's $p_{\mathrm{win}}$ (\MCsec\,s in total). Sobol indices were computed by axis group with the Saltelli design\cite{Saltelli2010,Sobol2001} and Jansen estimators\cite{Jansen1999}, $N=2^{14}$ independent base samples (\SobolN{} evaluations) and 500 bootstrap replicates.
 
-\subsection*{Sensitivity analysis}
-Sobol indices were computed by axis group (auxiliary inputs grouped with their axis) using the radial Saltelli design\cite{Saltelli2010} with Jansen estimators\cite{Jansen1999}, $N=2^{14}$ base samples drawn independently from the population marginals and 500 bootstrap replicates for 95\% intervals.
+\subsection*{Near-optimal ranges}
+For each axis, its input was varied over 4,001 grid points with all other inputs at $x^*$; the reported range is the contiguous interval containing $x^*_i$ on which $T\geq T(x^*)-1$\ngE.
 
-\subsection*{Website}
-The interactive site loads \texttt{model.json}, which MATLAB writes from the same parameter struct used for the paper. Three test profiles (Extended Data Table~4) were evaluated in MATLAB and on the website and agree to within floating-point precision.
+\subsection*{Archetypes}
+\Narch{} archetypes are each defined by a small set of axes. A profile's distance to an archetype is the root-mean-square range-normalized difference over that archetype's defining axes only (talkativeness on a log scale); The Median Man is a null archetype at fixed distance 0.26. Weights are $\exp(-d^2/2\tau^2)$, $\tau=0.15$, normalized. Among 1,000 synthetic profiles no archetype exceeds \ArchMax\% (\ArchMaxName) and every one appears (minimum \ArchMin\%).
 
-\subsection*{Reproducibility}
-\texttt{matlab/run\_all.m} regenerates every dataset, figure, table and JSON export with seed 20260521 (MATLAB R2024b with the Global Optimization, Optimization, and Statistics and Machine Learning Toolboxes).
+\subsection*{Assessment instrument}
+The website's assessment maps each answer to a real-unit input value (Table~\ref{tab:quiz}; \texttt{data/quiz\_mapping.csv}). Axes not asked take the default profile (population median, axis 31 at 90).
+
+\begin{table*}[!tbp]
+\centering
+\caption{\textbf{Assessment instrument.} Each option maps to the stated input value (units as in Extended Data Table~3).}
+\label{tab:quiz}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}r p{3.6cm} X@{}}
+\toprule
+Axis & Question & Options $\to$ value\\
+\midrule
+\inputrows{generated/quiz_table.tex}
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection*{Website, reproducibility and parameter hash}
+The site loads \texttt{model.json}, written by MATLAB from the parameter struct used for this paper (parameter hash \texttt{\ParamHash}). Three test profiles (Extended Data Table~4) agree between MATLAB and the website to floating-point precision. \texttt{matlab/run\_all.m} regenerates every dataset, figure, table and export with seed 20260521 (MATLAB R2024b; Global Optimization, Optimization, and Statistics and Machine Learning Toolboxes).
+
+\subsection*{Data availability}
+All data (parameter draws, synthetic population, optimum distribution, solver traces, sensitivity indices, near-optimal ranges, assessment mapping) are available at \url{https://github.com/ATJF21/testosterone-optimization/tree/main/data}.
+
+\subsection*{Code availability}
+Code is available at \url{https://github.com/ATJF21/testosterone-optimization}; an interactive implementation at \url{https://atjf21.github.io/testosterone-optimization/}.
 
 \normalsize
 \begin{thebibliography}{99}
 \setlength{\itemsep}{0pt}
 \footnotesize
-\bibitem{Mazur1992} Mazur, A., Booth, A. \& Dabbs, J. M. Testosterone and chess competition. \textit{Soc. Psychol. Q.} \textbf{55}, 70--77 (1992).
-\bibitem{Booth1989} Booth, A., Shelley, G., Mazur, A., Tharp, G. \& Kittok, R. Testosterone, and winning and losing in human competition. \textit{Horm. Behav.} \textbf{23}, 556--571 (1989).
-\bibitem{Gray2002} Gray, P. B., Kahlenberg, S. M., Barrett, E. S., Lipson, S. F. \& Ellison, P. T. Marriage and fatherhood are associated with lower testosterone in males. \textit{Evol. Hum. Behav.} \textbf{23}, 193--201 (2002).
-\bibitem{Gettler2011} Gettler, L. T., McDade, T. W., Feranil, A. B. \& Kuzawa, C. W. Longitudinal evidence that fatherhood decreases testosterone in human males. \textit{Proc. Natl Acad. Sci. USA} \textbf{108}, 16194--16199 (2011).
-\bibitem{Dabbs1999} Dabbs, J. M. \& Mallinger, A. High testosterone levels predict low voice pitch among men. \textit{Pers. Individ. Dif.} \textbf{27}, 801--804 (1999).
-\bibitem{Puts2006} Puts, D. A., Gaulin, S. J. C. \& Verdolini, K. Dominance and the evolution of sexual dimorphism in human voice pitch. \textit{Evol. Hum. Behav.} \textbf{27}, 283--296 (2006).
-\bibitem{Puts2012} Puts, D. A., Apicella, C. L. \& C\'ardenas, R. A. Masculine voices signal men's threat potential in forager and industrial societies. \textit{Proc. R. Soc. B} \textbf{279}, 601--609 (2012).
-\bibitem{Stanton2009} Stanton, S. J., Beehner, J. C., Saini, E. K., Kuhn, C. M. \& LaBar, K. S. Dominance, politics, and physiology: voters' testosterone changes on the night of the 2008 United States presidential election. \textit{PLoS ONE} \textbf{4}, e7543 (2009).
-\bibitem{OHagan2006} O'Hagan, A. \textit{et al.} \textit{Uncertain Judgements: Eliciting Experts' Probabilities} (Wiley, 2006).
-\bibitem{Ellingrod1997} Ellingrod, V. L. \textit{et al.} The effects of anabolic steroids on driving performance as assessed by the Iowa Driver Simulator. \textit{Am. J. Drug Alcohol Abuse} \textbf{23}, 623--636 (1997).
-\bibitem{Jiang2003} Jiang, M., Xin, J., Zou, Q. \& Shen, J. W. A research on the relationship between ejaculation and serum testosterone level in men. \textit{J. Zhejiang Univ. Sci.} \textbf{4}, 236--240 (2003). \textbf{Retracted} (10 December 2021).
-\bibitem{Nelsen2006} Nelsen, R. B. \textit{An Introduction to Copulas} 2nd edn (Springer, 2006).
-\bibitem{Ugray2007} Ugray, Z. \textit{et al.} Scatter search and local NLP solvers: a multistart framework for global optimization. \textit{INFORMS J. Comput.} \textbf{19}, 328--340 (2007).
+\bibitem{Mazur1992} Mazur, A., Booth, A. \& Dabbs, J. M. Testosterone and chess competition. \textit{Soc. Psychol. Q.} \textbf{55}, 70--77 (1992). \url{https://doi.org/10.2307/2786687}
+\bibitem{Booth1989} Booth, A., Shelley, G., Mazur, A., Tharp, G. \& Kittok, R. Testosterone, and winning and losing in human competition. \textit{Horm. Behav.} \textbf{23}, 556--571 (1989). \url{https://doi.org/10.1016/0018-506X(89)90042-1}
+\bibitem{Gray2002} Gray, P. B., Kahlenberg, S. M., Barrett, E. S., Lipson, S. F. \& Ellison, P. T. Marriage and fatherhood are associated with lower testosterone in males. \textit{Evol. Hum. Behav.} \textbf{23}, 193--201 (2002). \url{https://doi.org/10.1016/S1090-5138(01)00101-5}
+\bibitem{Gettler2011} Gettler, L. T., McDade, T. W., Feranil, A. B. \& Kuzawa, C. W. Longitudinal evidence that fatherhood decreases testosterone in human males. \textit{Proc. Natl Acad. Sci. USA} \textbf{108}, 16194--16199 (2011). \url{https://doi.org/10.1073/pnas.1105403108}
+\bibitem{Dabbs1999} Dabbs, J. M. \& Mallinger, A. High testosterone levels predict low voice pitch among men. \textit{Pers. Individ. Dif.} \textbf{27}, 801--804 (1999). \url{https://doi.org/10.1016/S0191-8869(98)00272-4}
+\bibitem{Puts2006} Puts, D. A., Gaulin, S. J. C. \& Verdolini, K. Dominance and the evolution of sexual dimorphism in human voice pitch. \textit{Evol. Hum. Behav.} \textbf{27}, 283--296 (2006). \url{https://doi.org/10.1016/j.evolhumbehav.2005.11.003}
+\bibitem{Puts2012} Puts, D. A., Apicella, C. L. \& C\'ardenas, R. A. Masculine voices signal men's threat potential in forager and industrial societies. \textit{Proc. R. Soc. B} \textbf{279}, 601--609 (2012). \url{https://doi.org/10.1098/rspb.2011.0829}
+\bibitem{Stanton2009} Stanton, S. J., Beehner, J. C., Saini, E. K., Kuhn, C. M. \& LaBar, K. S. Dominance, politics, and physiology: voters' testosterone changes on the night of the 2008 United States presidential election. \textit{PLoS ONE} \textbf{4}, e7543 (2009). \url{https://doi.org/10.1371/journal.pone.0007543}
+\bibitem{OHagan2006} O'Hagan, A. \textit{et al.} \textit{Uncertain Judgements: Eliciting Experts' Probabilities} (Wiley, 2006). \url{https://doi.org/10.1002/0470033312}
+\bibitem{Ellingrod1997} Ellingrod, V. L. \textit{et al.} The effects of anabolic steroids on driving performance as assessed by the Iowa Driver Simulator. \textit{Am. J. Drug Alcohol Abuse} \textbf{23}, 623--636 (1997). \url{https://doi.org/10.3109/00952999709016900}
+\bibitem{Jiang2003} Jiang, M., Xin, J., Zou, Q. \& Shen, J. W. A research on the relationship between ejaculation and serum testosterone level in men. \textit{J. Zhejiang Univ. Sci.} \textbf{4}, 236--240 (2003). \url{https://doi.org/10.1631/jzus.2003.0236}. \textbf{Retracted} 10 December 2021; retraction note \url{https://doi.org/10.1631/jzus.2003.r236}
+\bibitem{Nelsen2006} Nelsen, R. B. \textit{An Introduction to Copulas} 2nd edn (Springer, 2006). \url{https://doi.org/10.1007/0-387-28678-0}
+\bibitem{Ugray2007} Ugray, Z. \textit{et al.} Scatter search and local NLP solvers: a multistart framework for global optimization. \textit{INFORMS J. Comput.} \textbf{19}, 328--340 (2007). \url{https://doi.org/10.1287/ijoc.1060.0175}
 \bibitem{Holland1975} Holland, J. H. \textit{Adaptation in Natural and Artificial Systems} (Univ. Michigan Press, 1975).
-\bibitem{Kennedy1995} Kennedy, J. \& Eberhart, R. Particle swarm optimization. In \textit{Proc. ICNN'95 International Conference on Neural Networks} Vol. 4, 1942--1948 (IEEE, 1995).
-\bibitem{Gutmann2001} Gutmann, H.-M. A radial basis function method for global optimization. \textit{J. Glob. Optim.} \textbf{19}, 201--227 (2001).
-\bibitem{Regis2007} Regis, R. G. \& Shoemaker, C. A. A stochastic radial basis function method for the global optimization of expensive functions. \textit{INFORMS J. Comput.} \textbf{19}, 497--509 (2007).
-\bibitem{Sobol2001} Sobol', I. M. Global sensitivity indices for nonlinear mathematical models and their Monte Carlo estimates. \textit{Math. Comput. Simul.} \textbf{55}, 271--280 (2001).
-\bibitem{Saltelli2010} Saltelli, A. \textit{et al.} Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index. \textit{Comput. Phys. Commun.} \textbf{181}, 259--270 (2010).
-\bibitem{Jansen1999} Jansen, M. J. W. Analysis of variance designs for model output. \textit{Comput. Phys. Commun.} \textbf{117}, 35--43 (1999).
+\bibitem{Kennedy1995} Kennedy, J. \& Eberhart, R. Particle swarm optimization. In \textit{Proc. ICNN'95 International Conference on Neural Networks} Vol. 4, 1942--1948 (IEEE, 1995). \url{https://doi.org/10.1109/ICNN.1995.488968}
+\bibitem{Gutmann2001} Gutmann, H.-M. A radial basis function method for global optimization. \textit{J. Glob. Optim.} \textbf{19}, 201--227 (2001). \url{https://doi.org/10.1023/A:1011255519438}
+\bibitem{Regis2007} Regis, R. G. \& Shoemaker, C. A. A stochastic radial basis function method for the global optimization of expensive functions. \textit{INFORMS J. Comput.} \textbf{19}, 497--509 (2007). \url{https://doi.org/10.1287/ijoc.1060.0182}
+\bibitem{Saltelli2010} Saltelli, A. \textit{et al.} Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index. \textit{Comput. Phys. Commun.} \textbf{181}, 259--270 (2010). \url{https://doi.org/10.1016/j.cpc.2009.09.018}
+\bibitem{Sobol2001} Sobol', I. M. Global sensitivity indices for nonlinear mathematical models and their Monte Carlo estimates. \textit{Math. Comput. Simul.} \textbf{55}, 271--280 (2001). \url{https://doi.org/10.1016/S0378-4754(00)00270-6}
+\bibitem{Jansen1999} Jansen, M. J. W. Analysis of variance designs for model output. \textit{Comput. Phys. Commun.} \textbf{117}, 35--43 (1999). \url{https://doi.org/10.1016/S0010-4655(98)00154-4}
 \end{thebibliography}
 
-\section*{Data availability}
-\small All data generated in this study (parameter draws, synthetic population, optimum distribution, solver traces, sensitivity indices) are available at \url{https://github.com/ATJF21/testosterone-optimization/tree/main/data}.
+\footnotesize
+\vspace{4pt}\noindent\textsf{\textbf{Acknowledgements}} We thank the test subjects, including Ahmad H., whose phenotypes informed the expert-elicited priors.
 
-\section*{Code availability}
-All code is available at \url{https://github.com/ATJF21/testosterone-optimization}. An interactive implementation is available at \url{https://atjf21.github.io/testosterone-optimization/}.
+\vspace{2pt}\noindent\textsf{\textbf{Author contributions}} A.F. conceived the study, specified the axes and wrote the paper. J.W. implemented the optimization pipeline. A.B. implemented the interaction terms and the website. T.L. specified the frugality response (axis 18). A.S. coordinated the Monte Carlo study. X.L. reviewed the computational budget. P.A. reviewed axes 30 and 31. B.G. coordinated prior elicitation. Mr.~Abbott advised on study design. N.A. specified the equestrian response (axis 14). All authors reviewed the manuscript.
 
-\section*{Acknowledgements}
-We thank the test subjects, including Ahmad H., whose phenotypes informed the expert-elicited priors.
+\vspace{2pt}\noindent\textsf{\textbf{Competing interests}} The authors declare no competing interests.
 
-\section*{Author contributions}
-A.F. conceived the study, specified the axes and wrote the paper. J.W. implemented the optimization pipeline. A.B. implemented the interaction terms and the website. T.L. specified the frugality response (axis 18). A.S. coordinated the Monte Carlo study. X.L. reviewed the computational budget. P.A. reviewed axes 30 and 31. B.G., Mr.~Abbott and N.A. contributed expert-elicited priors. All authors reviewed the manuscript.
-
-\section*{Competing interests}
-The authors declare no competing interests.
-
-\section*{Correspondence}
-Correspondence and requests for materials should be addressed to Alex Fung.
+\vspace{2pt}\noindent\textsf{\textbf{Correspondence}} Correspondence and requests for materials should be addressed to Alex Fung.
 \normalsize
 
 % ------------------------------------------------------------------ Extended Data
@@ -245,40 +366,46 @@ Correspondence and requests for materials should be addressed to Alex Fung.
 \captionsetup[table]{name={Extended Data Table}}
 \setcounter{figure}{0}
 \setcounter{table}{0}
-\captionsetup[table]{labelformat=bar}
 
-\begin{figure}[p]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.9\textwidth]{../figures/ed1_interaction_heatmap.pdf}
-\caption{\textbf{Interaction strengths.} Signed nominal interaction strengths $\gamma_{ij}$ over the 35 axes and two auxiliary inputs. Six interactions are pre-specified and five were added after elicitation (Methods). Positive (red) terms reward joint expression; negative (blue) terms penalize it.}
+\includegraphics[width=0.94\textwidth]{../figures/ed1_response_curves.pdf}
+\caption{\textbf{All 35 response curves.} As Fig.~1a--d on one grid. Panel titles give $w_i$.}
 \end{figure}
 
-\begin{figure}[p]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{../figures/ed2_optimum_distribution.pdf}
-\caption{\textbf{The optimum under parameter uncertainty.} \textbf{a}, Distribution of $T(x^*)$ across \MCn{} prior draws, each re-solved; shaded band, 90\% interval; solid line, median; dashed line, nominal $T(x^*)$. \textbf{b}, Optimal value of each axis as a fraction of its range: thin bars, 5--95th percentiles; thick bars, interquartile range; diamonds, nominal optimum. Axis 33 is shown as individual draws: each draw sends it to the boundary favoured by the sign of its sampled weight.}
+\includegraphics[width=0.72\textwidth]{../figures/ed2_interactions.pdf}
+\caption{\textbf{Interaction strengths.} The \Ninteractions{} signed nominal interaction strengths $\gamma_{ij}$, ranked by magnitude. Vermilion terms reward joint expression; blue terms penalize it. $\dagger$, added after elicitation; the other six are pre-specified.}
 \end{figure}
 
-\begin{figure}[p]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.62\textwidth]{../figures/ed3_sobol_sensitivity.pdf}
-\caption{\textbf{Global sensitivity.} Total-order (dark) and first-order (light) Sobol indices for each axis, with 95\% bootstrap intervals; \SobolN{} model evaluations. Inputs sampled independently from the population marginals.}
+\includegraphics[width=\textwidth]{../figures/ed3_optimum_distribution.pdf}
+\caption{\textbf{The optimum under parameter uncertainty.} \textbf{a}, $T(x^*)$ across \MCn{} prior draws, each re-solved; shaded band, 90\% interval; solid line, median; dashed line, nominal $T(x^*)$. \textbf{b}, Optimal value of each axis as a fraction of its range: thin bars, 5--95th percentiles; thick bars, interquartile range; diamonds, nominal optimum. Frugality (blue points) is bimodal, splitting between the two arms of its U; axis 33 (grey points) goes to whichever boundary the sign of its sampled weight favours.}
 \end{figure}
 
-\begin{figure}[p]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{../figures/ed4_prior_distributions.pdf}
-\caption{\textbf{Prior distributions of key parameters.} Histograms of the 2,000 draws with analytical prior densities (lines) and nominal values (dotted). The prior on $w_{33}$ is centred on zero.}
+\includegraphics[width=\textwidth]{../figures/ed4_sobol_sensitivity.pdf}
+\caption{\textbf{Global sensitivity.} Total-order Sobol indices (bars, 95\% bootstrap intervals; top ten dark) and first-order indices (points), sorted; \SobolN{} model evaluations with independent inputs.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/ed5_prior_distributions.pdf}
+\caption{\textbf{Prior distributions of key parameters.} Histograms of 2,000 draws with prior densities (lines) and nominal values (dotted). The prior on $w_{33}$ is centred on zero.}
 \end{figure}
 
 \clearpage
 \footnotesize
-\begin{longtable}{@{}l l p{6.2cm} l l@{}}
+\begin{longtable}{@{}l l p{6.4cm} l l@{}}
 \caption{\textbf{Prior distributions of all model parameters.} EEP, expert-elicited prior. I$k$, interaction $k$. $\log\mathcal{N}(\ln m,\sigma)$ denotes a log-normal with median $m$.}\\
 \toprule
 Axis & Parameter & Role & Prior & Source\\
 \midrule
 \endfirsthead
+\multicolumn{5}{@{}l}{\textbf{Extended Data Table 1 | Prior distributions (continued)}}\\
 \toprule
 Axis & Parameter & Role & Prior & Source\\
 \midrule
@@ -288,31 +415,32 @@ Axis & Parameter & Role & Prior & Source\\
 \input{generated/prior_table.tex}
 \end{longtable}
 
-\begin{table}[h]
-\centering
-\caption{\textbf{Solver comparison at nominal parameters.} Gap is relative to $T(x^*)=\Tstar$\ngE. Evaluations count every model evaluation, including finite-difference gradients.}
+\begin{center}
+\captionof{table}{\textbf{Solver comparison at nominal parameters.} Gap relative to $T(x^*)=\Tstar$\ngE. Evaluations include finite-difference gradients.}
 \input{generated/solver_table.tex}
-\end{table}
+\end{center}
 
-\begin{longtable}{@{}r l l l@{}}
-\caption{\textbf{\Hto: the global optimum $x^*$.}}\\
+{\scriptsize
+\begin{longtable}{@{}r l l l l@{}}
+\caption{\textbf{\Hto: the optimum $x^*$ with near-optimal ranges.} Range: values of the axis within 1\ngE of $T(x^*)$, all other axes at $x^*$.}\\
 \toprule
-Axis & Name & Optimal value & Unit\\
+Axis & Name & Optimal value & Within 1\,ngE & Unit\\
 \midrule
 \endfirsthead
+\multicolumn{5}{@{}l}{\textbf{Extended Data Table 3 | The optimum (continued)}}\\
 \toprule
-Axis & Name & Optimal value & Unit\\
+Axis & Name & Optimal value & Within 1\,ngE & Unit\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
 \input{generated/optimum_table.tex}
 \end{longtable}
+}
 
-\begin{table}[h]
-\centering
-\caption{\textbf{Cross-validation test profiles.} Values computed in MATLAB; the website reproduces each to floating-point precision.}
+\noindent\begin{minipage}{\textwidth}\centering
+\captionof{table}{\textbf{Cross-validation test profiles.} Computed in MATLAB; the website reproduces each to floating-point precision.}
 \input{generated/test_table.tex}
-\end{table}
+\end{minipage}
 
 \end{document}

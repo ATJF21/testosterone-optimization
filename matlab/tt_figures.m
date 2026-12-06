@@ -3,7 +3,7 @@ function tt_figures(root, R)
 %   and the social preview image docs/og.png.
 %
 %   Main:  fig1a_body, fig1b_vibe, fig1c_lifestyle, fig1d_mind,
-%          fig2_nonconvexity, fig3_optimum_profile, fig4_solver_comparison,
+%          fig2_nonconvexity, fig3_solver_comparison, fig4_optimum_profile,
 %          fig5_population, fig6_axis33
 %   ED:    ed1_response_curves, ed2_interactions, ed3_optimum_distribution,
 %          ed4_sobol_sensitivity, ed5_prior_distributions
@@ -15,10 +15,10 @@ set(groot, 'defaultAxesFontName', 'Helvetica', 'defaultTextFontName', 'Helvetica
     'defaultAxesTickLength', [0.02 0.02], 'defaultFigureColor', 'w', ...
     'defaultAxesXColor', [0.15 0.15 0.15], 'defaultAxesYColor', [0.15 0.15 0.15]);
 CV = curve_data(R);
-curve_grid(outdir, R, CV, 1:5,   1, 5, 'fig1a_body',      183, 44);
-curve_grid(outdir, R, CV, 6:13,  2, 4, 'fig1b_vibe',      183, 80);
-curve_grid(outdir, R, CV, 14:20, 2, 4, 'fig1c_lifestyle', 183, 80);
-curve_grid(outdir, R, CV, 21:35, 3, 5, 'fig1d_mind',      183, 112);
+curve_grid(outdir, R, CV, 1:5,   1, 5, 'fig1a_body',      183, 40);
+curve_grid(outdir, R, CV, 6:13,  2, 4, 'fig1b_vibe',      183, 64);
+curve_grid(outdir, R, CV, 14:20, 2, 4, 'fig1c_lifestyle', 183, 64);
+curve_grid(outdir, R, CV, 21:35, 3, 5, 'fig1d_mind',      183, 96);
 curve_grid(outdir, R, CV, 1:35,  7, 5, 'ed1_response_curves', 183, 230);
 fig2_nonconvexity(outdir, R);
 fig3_profile(outdir, R);
@@ -220,7 +220,7 @@ h1 = plot(ax, NaN, NaN, 'o', 'MarkerFaceColor', pal('verm'), 'MarkerEdgeColor', 
 h2 = plot(ax, NaN, NaN, 'o', 'MarkerFaceColor', pal('grey'), 'MarkerEdgeColor', 'w', 'MarkerSize', 4);
 legend(ax, [h1 h2], {'\itH. t. optimus\rm (x^*)', 'Population median'}, 'Location', 'southoutside', ...
     'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 5.5);
-savefig_(f, outdir, 'fig3_optimum_profile', 89, 150);
+savefig_(f, outdir, 'fig4_optimum_profile', 89, 150);
 end
 
 % ------------------------------------------------------------- solvers
@@ -263,7 +263,7 @@ set(ax, 'YTick', 1:numel(vals), 'YTickLabel', names, 'YDir', 'reverse', 'TickLen
 xlim(ax, [min(vals) - 25, R.Tstar + 35]); ylim(ax, [0.4 numel(vals) + 0.9]);
 xlabel(ax, 'T at returned solution (ngE); wall-clock time in grey');
 panel_label(ax, 'b');
-savefig_(f, outdir, 'fig4_solver_comparison', 183, 64);
+savefig_(f, outdir, 'fig3_solver_comparison', 183, 64);
 end
 
 function s = fmt_sec(x)
