@@ -52,11 +52,14 @@ No method certifies global optimality. *x*\* is the best value found by every me
 **Fig. 4 | *Homo testosteronicus optimus*** against the population median.
 <img src="figures/fig4_optimum_profile.png" alt="Fig. 4" width="420">
 
-**Fig. 5 | The median man is not average.** The all-median man and the optimum, marked on the population distribution.
-<img src="figures/fig5_population.png" alt="Fig. 5" width="520">
+**Fig. 5 | The optimum in the round.** *Homo testosteronicus optimus* against the population median on all 35 axes; axis 33 dotted.
+<img src="figures/fig4b_radar.png" alt="Fig. 5" width="560">
 
-**Fig. 6 | Axis 33 does not converge.**
-<img src="figures/fig6_axis33.png" alt="Fig. 6" width="520">
+**Fig. 6 | The median man is not average.** The all-median man and the optimum, marked on the population distribution.
+<img src="figures/fig5_population.png" alt="Fig. 6" width="520">
+
+**Fig. 7 | Axis 33 does not converge.**
+<img src="figures/fig6_axis33.png" alt="Fig. 7" width="520">
 
 Extended Data: [all 35 curves](figures/ed1_response_curves.png) · [interaction strengths](figures/ed2_interactions.png) · [optimum under uncertainty](figures/ed3_optimum_distribution.png) · [Sobol sensitivity](figures/ed4_sobol_sensitivity.png) · [priors](figures/ed5_prior_distributions.png)
 

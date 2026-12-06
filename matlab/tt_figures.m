@@ -22,6 +22,7 @@ curve_grid(outdir, R, CV, 21:35, 3, 5, 'fig1d_mind',      183, 96);
 curve_grid(outdir, R, CV, 1:35,  7, 5, 'ed1_response_curves', 183, 230);
 fig2_nonconvexity(outdir, R);
 fig3_profile(outdir, R);
+fig_radar(outdir, R);
 fig4_solvers(outdir, R);
 fig5_population(outdir, R);
 fig6_axis33(outdir, R);
@@ -454,4 +455,50 @@ set(ax, 'YColor', 'none', 'FontSize', 12, 'Box', 'off');
 xlabel(ax, 'Total testosterone (ngE)', 'FontSize', 13);
 print(f, path, '-dpng', '-r100');
 close(f);
+end
+
+% ------------------------------------------------------------------------
+function fig_radar(outdir, R)
+%FIG_RADAR Spider diagram: Homo testosteronicus optimus against the
+%   population median on all 35 axes, each as a fraction of its range
+%   (talkativeness on a log scale, as in TT_UNIT). Axis 33 is unresolved:
+%   its spoke is dotted and the optimum polygon skips it.
+A = R.A; nAx = 35; cols = 1:nAx;
+r_opt = tt_unit(R.xstar(cols), cols, A);
+r_med = tt_unit(R.xmed(cols), cols, A);
+th = pi/2 - 2*pi*(0:nAx-1)/nAx;
+f = figure('Visible', 'off');
+ax = axes(f, 'Position', [0.02 0.08 0.96 0.9]); hold(ax, 'on'); axis(ax, 'equal', 'off');
+xlim(ax, [-1.62 1.62]); ylim(ax, [-1.62 1.62]);
+for rr = 0.25:0.25:1
+    plot(ax, rr*cos(linspace(0,2*pi,200)), rr*sin(linspace(0,2*pi,200)), '-', 'Color', [0.88 0.88 0.88], 'LineWidth', 0.4);
+end
+for k = 1:nAx
+    ls = '-'; if k == 33, ls = ':'; end
+    plot(ax, [0 cos(th(k))], [0 sin(th(k))], ls, 'Color', [0.85 0.85 0.85], 'LineWidth', 0.4);
+    lab = sprintf('%d %s', k, A.label{k});
+    % labels run along the spoke, flipped on the left half so they read left to right
+    deg = rad2deg(th(k)); ha = 'left';
+    if cos(th(k)) < -1e-9, deg = deg + 180; ha = 'right'; end
+    col = pal('ink'); if k == 33, col = pal('grey'); lab = [lab ' (unresolved)']; end
+    text(ax, 1.04*cos(th(k)), 1.04*sin(th(k)), lab, 'HorizontalAlignment', ha, 'VerticalAlignment', 'middle', ...
+        'Rotation', deg, 'FontSize', 6, 'Color', col, 'Interpreter', 'none');
+end
+ro = r_opt; ro(33) = NaN;
+[xo, yo] = close_poly(ro, th);
+[xm, ym] = close_poly(r_med, th);
+patch(ax, xm, ym, pal('grey'), 'FaceAlpha', 0.15, 'EdgeColor', pal('grey'), 'LineWidth', 0.7);
+patch(ax, xo, yo, pal('verm'), 'FaceAlpha', 0.18, 'EdgeColor', pal('verm'), 'LineWidth', 1.0);
+plot(ax, ro.*cos(th), ro.*sin(th), 'o', 'MarkerSize', 2.5, 'MarkerFaceColor', pal('verm'), 'MarkerEdgeColor', 'none');
+l1 = plot(ax, NaN, NaN, '-', 'Color', pal('verm'), 'LineWidth', 1.2);
+l2 = plot(ax, NaN, NaN, '-', 'Color', pal('grey'), 'LineWidth', 1.2);
+legend(ax, [l1 l2], {'\it{Homo testosteronicus optimus}\rm (x^*)', 'Population median'}, ...
+    'Location', 'southoutside', 'Box', 'off', 'FontSize', 6.5, 'Orientation', 'horizontal');
+savefig_(f, outdir, 'fig4b_radar', 150, 150);
+end
+
+function [x, y] = close_poly(r, th)
+ok = ~isnan(r);   % unresolved spokes are skipped (polygon joins neighbours)
+x = r(ok).*cos(th(ok)); y = r(ok).*sin(th(ok));
+x(end+1) = x(1); y(end+1) = y(1);
 end
