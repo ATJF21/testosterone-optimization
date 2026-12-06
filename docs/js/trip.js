@@ -525,6 +525,7 @@
     $('proPeer').innerHTML = list('peer', r.peer) + list('record', null);
     $('proSelf').innerHTML = list('self', r.self);
     $('proPrivate').hidden = false;
+    $('proRadar').innerHTML = radar(r.x);
     // largest gains
     var g = TTModel.gaps(r.x, XSTAR, P, AX), rows = [];
     g.forEach(function (v, k) { var a = k + 1; if (v === null || a === 31 || a === 33 || v <= 0.05) return; rows.push({ a: a, v: v }); });
@@ -538,6 +539,34 @@
     // curves
     var wrap = $('proCurves'); wrap.innerHTML = '';
     for (var k = 1; k <= 35; k++) wrap.appendChild(curve(k, r.x));
+  }
+
+  // Spider chart, as in the paper's radar figure: each of the 35 axes as a
+  // fraction of its range (talkativeness on a log scale). Axis 33 has no
+  // optimum; its spoke is dotted and the polygons skip it.
+  function unit(c, v) {
+    var a = AX[c - 1], u = c === 12 ? Math.log10(v / a.lo) / Math.log10(a.hi / a.lo) : (v - a.lo) / (a.hi - a.lo);
+    return Math.min(1, Math.max(0, u));
+  }
+  function radar(x) {
+    var N = 35, R = 150, O = 'http://www.w3.org/2000/svg';
+    var ang = function (k) { return -Math.PI / 2 + 2 * Math.PI * k / N; };
+    var pt = function (k, u) { var t = ang(k), rr = R * (0.12 + 0.88 * u); return [rr * Math.cos(t), rr * Math.sin(t)]; };
+    var poly = function (vals, cls) {
+      var p = [];
+      for (var k = 0; k < N; k++) if (k !== 32) p.push(pt(k, unit(k + 1, vals[k])).map(function (z) { return z.toFixed(1); }).join(','));
+      return '<polygon class="' + cls + '" points="' + p.join(' ') + '"/>';
+    };
+    var s = '<svg xmlns="' + O + '" viewBox="-330 -330 660 660" role="img" aria-label="Spider chart of your 35 axes against the optimum and the population median">';
+    [0.25, 0.5, 0.75, 1].forEach(function (u) { s += '<circle class="ring" r="' + (R * (0.12 + 0.88 * u)).toFixed(1) + '"/>'; });
+    for (var k = 0; k < N; k++) {
+      var e = pt(k, 1), t = ang(k), deg = t * 180 / Math.PI, flip = Math.cos(t) < 0, lx = (R + 8) * Math.cos(t), ly = (R + 8) * Math.sin(t);
+      s += '<line class="spoke' + (k === 32 ? ' dot' : '') + '" x1="0" y1="0" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '"/>';
+      s += '<text class="lab" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + (flip ? 'end' : 'start') + '" dominant-baseline="middle" transform="rotate(' +
+        (flip ? deg + 180 : deg).toFixed(1) + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')">' + esc((k + 1) + '. ' + AX[k].label) + '</text>';
+    }
+    s += poly(XDEF, 'med') + poly(XSTAR, 'opt') + poly(x, 'you');
+    return s + '</svg>';
   }
 
   function curve(c, x) {
