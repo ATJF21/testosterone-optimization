@@ -4,8 +4,8 @@ function R = tt_copula_corr(d)
 %   to the nearest positive-definite correlation matrix by eigenvalue
 %   clipping and rescaling.
 pairs = [
-   29 27  0.45   % online ~ slang usage
-   29 28  0.40   % online ~ slang knowledge
+   29 27  0.20   % online ~ vocabulary usage
+   29 28  0.15   % online ~ vocabulary knowledge
    19 20  0.55   % chain ~ jewellery
    15 16  0.30   % grilling ~ cooking
     3  4  0.25   % body hair ~ shaving

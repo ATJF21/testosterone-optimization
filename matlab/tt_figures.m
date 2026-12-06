@@ -317,7 +317,7 @@ I = R.I; P = R.P;
 short = containers.Map('KeyType', 'double', 'ValueType', 'char');
 names = {1,'Cranial size';2,'Penis size';3,'Body hair';4,'Shaving';5,'Skincare';6,'Nonchalance'; ...
     7,'Chad';9,'Chiller';11,'Quietness';12,'Talkativeness';13,'Vulnerability';14,'Horses';15,'Grilling'; ...
-    16,'Cooking';17,'Driving speed';19,'Chain size';20,'Jewellery';24,'Podcasts';27,'Slang usage';29,'Being online';36,'Low voice pitch'};
+    16,'Cooking';17,'Driving speed';19,'Chain size';20,'Jewellery';24,'Podcasts';27,'Vocabulary usage';29,'Being online';36,'Low voice pitch'};
 for i = 1:size(names,1), short(names{i,1}) = names{i,2}; end
 v = zeros(height(I),1); lab = cell(height(I),1);
 for k = 1:height(I)

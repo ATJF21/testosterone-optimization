@@ -87,11 +87,11 @@ r = {
  'sL26'     26  'LogNormal'   0.7      0.2    'Left width (GPA)'                                 E
  'sR26'     26  'LogNormal'   1.0      0.2    'Right width (GPA)'                                E
  'f26'      26  'Beta'         10      10     'Sub-2.5 falloff depth'                            E
- 'w27'      27  'LogNormal'    12      0.2    'Weight, vernacular usage'                         E
- 'mu27'     27  'LogNormal'     1      0.3    'Peak slang terms/100 words'                       E
- 'sL27'     27  'LogNormal'   0.8      0.2    'Left width'                                       E
- 'sR27'     27  'LogNormal'     3      0.2    'Right width'                                      E
- 'w28'      28  'LogNormal'    10      0.2    'Weight, vernacular knowledge'                     E
+ 'w27'      27  'LogNormal'    12      0.2    'Weight, vocabulary usage'                         E
+ 'mu27'     27  'LogNormal'    25      0.2    'Peak vocabulary usage (0-100)'                     E
+ 'sL27'     27  'LogNormal'    12      0.2    'Left width'                                       E
+ 'sR27'     27  'LogNormal'    30      0.2    'Right width'                                      E
+ 'w28'      28  'LogNormal'    10      0.2    'Weight, vocabulary knowledge'                     E
  'l28'      28  'LogNormal'    25      0.2    'Saturation scale'                                 E
  'w29'      29  'LogNormal'    25      0.2    'Weight, being online'                             E
  'xc29'     29  'Normal'       12      0.5    'Terminally-online cliff (h/day)'                  E
@@ -117,7 +117,7 @@ r = {
  'xs1'      -1  'Normal'       75      3      'Shave level at half wipe-out'                     E
  'ks1'      -1  'LogNormal'     6      0.2    'Wipe-out sharpness'                               E
  'g2'       -2  'LogNormal'    25      0.2    'Chain x nonchalance'                              E
- 'g3'       -3  'LogNormal'    40      0.2    'Being online x vernacular usage'                  E
+ 'g3'       -3  'LogNormal'    40      0.2    'Being online x vocabulary usage'                  E
  'g4'       -4  'LogNormal'    12      0.2    'Quiet x deep voice'                               'Puts2006'
  'g5'       -5  'LogNormal'    15      0.2    'Grilling x cooking'                               E
  'g6'       -6  'LogNormal'    10      0.2    'Chain x jewellery (drip budget)'                  E

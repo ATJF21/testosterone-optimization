@@ -8,7 +8,7 @@ function I = tt_interactions()
 r = {
  1  3  4 'g1'  -1 true  'Body hair x shaving'        'Trimming preserves most of the body-hair bonus; a full shave removes it.'
  2 19  6 'g2'  +1 true  'Chain x nonchalance'         'A chain pays off only when worn nonchalantly; worn chalantly it is a liability.'
- 3 29 27 'g3'  -1 true  'Online x vernacular usage'   'The two penalties multiply: slang spoken by the terminally online compounds.'
+ 3 29 27 'g3'  -1 true  'Online x vocabulary usage'   'The two penalties multiply: an elevated vocabulary deployed by the terminally online compounds.'
  4 11 36 'g4'  +1 true  'Quiet x deep voice'          'A quiet speaker with a low fundamental frequency signals restraint and dominance jointly.'
  5 15 16 'g5'  +1 true  'Grilling x cooking'          'Competence across both heat sources earns a breadth bonus.'
  6 19 20 'g6'  -1 true  'Chain x jewellery'           'Shared drip budget: combined adornment beyond the budget is penalised quadratically.'

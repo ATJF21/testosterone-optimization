@@ -35,8 +35,8 @@ raw = {
  24  24  'podcasts'     'Podcasts'                      'h/day'                             0     10     0.1   'continuous'  1.5  7
  25  25  'trivia'       'General knowledge'             'trivia score, 0-100'               0    100     1     'continuous'  3    3
  26  26  'gpa'          'GPA'                           '0.0-4.0'                           0      4     0.01  'continuous'  8    2.5
- 27  27  'slanguse'     'Vernacular usage'              'slang terms/100 words'             0     20     0.5   'continuous'  1.5  6
- 28  28  'slangknow'    'Vernacular knowledge'          '0-100'                             0    100     1     'continuous'  3    2.5
+ 27  27  'vocabuse'     'Vocabulary usage'              '0 plain, 100 sesquipedalian'       0    100     1     'continuous'  2.5  3
+ 28  28  'vocabknow'    'Vocabulary knowledge'          '% correct, 15-word test'           0    100     1     'continuous'  3    2.5
  29  29  'online'       'Being online'                  'screen h/day'                      0     16     0.5   'continuous'  3    5
  30  30  'girlfriends'  'Friends who are girls'         'count'                             0     30     1     'continuous'  1.5  6
  31  31  'wife'         'Treats wife well'              '0-100'                             0    100     1     'continuous'  5    1.5
